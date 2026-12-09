@@ -60,7 +60,24 @@ nav button[aria-selected=true]{color:var(--gold);background:rgba(255,194,26,.08)
 .cost{display:flex;align-items:center;gap:6px;font-size:13px;background:var(--panel2);border-radius:8px;padding:4px 8px}
 .cost.no{color:var(--bad)}
 #stage svg{display:block;width:100%;height:auto;touch-action:manipulation}
-.hint{position:absolute;left:12px;right:12px;top:8px;text-align:center;font-size:12px;color:#d8e8ff;pointer-events:none;text-shadow:0 1px 3px #000}
+.hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:94%;width:max-content;text-align:center;font-size:12px;font-weight:600;color:#fff;pointer-events:none;background:rgba(10,10,12,.62);border-radius:99px;padding:5px 12px}
+.hint b{color:var(--gold)}
+/* Ролі в клані */
+.ava .dp{position:absolute;top:-7px;left:50%;width:12px;height:12px;margin-left:-6px;background:linear-gradient(135deg,#d4ceff,#7b6cf6);transform:rotate(45deg);border:2px solid #fff;border-radius:2px}
+.ava.dpr,.ava.h.dpr{border-color:#9d90ff;box-shadow:0 0 0 3px rgba(123,108,246,.22),0 0 14px rgba(123,108,246,.35)}
+.ava.hdr,.ava.h.hdr{box-shadow:0 0 0 3px rgba(255,194,26,.3),0 0 18px rgba(255,194,26,.5)}
+.mrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}
+.mrow .ava{width:36px;height:36px;font-size:13px;flex:none}
+.mi{flex:1;min-width:0;display:flex;flex-direction:column}
+.mi b{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi small{font-size:12px;color:var(--mute)}
+.rt{font:700 11px var(--b);border-radius:99px;padding:3px 9px;white-space:nowrap}
+.rt.r-head{background:var(--gold);color:#241a00}
+.rt.r-dep{background:var(--vio);color:#fff}
+.rt.r-mem{background:var(--panel2);color:var(--bone)}
+.rt.r-guest{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 12px;font-size:13px;box-shadow:0 3px 0 #b88700}
 .sheet{position:absolute;left:8px;right:8px;bottom:84px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;z-index:5;box-shadow:0 -6px 24px rgba(0,0,0,.45)}
 .sheet h3{margin:0;font:700 16px var(--b)}
 .x{background:none;border:0;font-size:22px;line-height:1;padding:0 4px;color:var(--mute)}
@@ -179,9 +196,17 @@ const B = {
   quarry: { n: 'Каменоломня',     x: 98,  y: 268, d: 'Видобуває камінь для веж і стін.', k: 's', pw: 6 },
   tower:  { n: 'Квакуча вежа',    x: 272, y: 270, d: 'Додає сили твоєму клану в битвах.', pw: 20 },
   pond:   { n: 'Ставок-склад',    x: 185, y: 318, d: 'Збільшує ліміт складу: більше накопичиться, поки тебе нема.', pw: 5 },
-  fence:  { n: 'Паркан',          x: 60,  y: 232, d: 'Захищає острів. Чим вищий рівень, тим міцніший паркан і більша сила.', pw: 15 }
+  fence:  { n: 'Паркан',          x: 60,  y: 232, d: 'Захищає острів. Чим вищий рівень, тим міцніший паркан і більша сила.', pw: 15 },
+  // Відкриваються, коли острів росте (isl = потрібний рівень острова)
+  lighthouse: { n: 'Маяк світлячків', x: 322, y: 300, d: 'Світить уночі й додає сили клану в рейді.', pw: 18, isl: 2 },
+  pier:       { n: 'Пристань',        x: 122, y: 384, d: 'Човни для вилазок: +1 вилазка на день.', pw: 8, isl: 2 },
+  arena:      { n: 'Арена клану',     x: 78,  y: 360, d: 'Тренує бійців: +5% сили клану в рейді.', pw: 30, isl: 3 },
+  statue:     { n: 'Статуя засновника', x: 292, y: 96, d: 'Слава клану: +5 трофеїв за кожну перемогу в рейді.', pw: 10, isl: 3 }
 };
 const ORDER = Object.keys(B);
+ORDER.forEach(id => { if (!B[id].isl) B[id].isl = 1; });
+// Розмір острова (s) і «відʼїзд камери» (z) для кожного рівня острова
+const ISL = [null, { s: 1, z: 1 }, { s: 1.22, z: 1.2 }, { s: 1.42, z: 1.38 }];
 
 /* ---------- NFT-жаби і клани (демо-дані; у справжній грі — із сервера і гаманця) ---------- */
 const RAR = {
@@ -195,7 +220,15 @@ const nftBonus = s => s.split('').map(k => RAR[k].b).sort((a, b) => b - a).slice
 const MY_NFT = 'lerc', MY_IDS = [1042, 2210, 3377, 4891];
 const CLAN = { n: 'Болотяні Вартові', m: [['Мирон', 190, 'lleerrc'], ['Оля', 160, 'err'], ['Богдан', 150, 'rrc'], ['Інна', 140, 'ec'], ['Тарас', 130, 'rc'], ['Софія', 120, 'cc'], ['Назар', 110, 'r'], ['Олег', 100, 'c'], ['Віка', 95, 'c']] };
 const LATE = ['Олег', 'Віка']; // прийдуть лише після нагадування від бота
-const CMD = 'Мирон';           // командир: холдер із найсильнішою колекцією
+const CLAN_CAP = 12;           // місць у клані; у рейд іде 10
+// Вільні холдери: мають NFT, але ще без клану. ok = чи приймуть інвайт (демо)
+const AGENTS = [
+  { id: 'a1', n: 'Артем', b: 170, f: 'elr', ok: 1 },
+  { id: 'a2', n: 'Марта', b: 140, f: 'rrc', ok: 1 },
+  { id: 'a3', n: 'Дмитро К.', b: 125, f: 'lc', ok: 1 },
+  { id: 'a4', n: 'Ліза', b: 90, f: 'c', ok: 0 }
+];
+const ROLE = { head: 'Голова', dep: 'Заступник', mem: 'Учасник', guest: 'Гість' };
 const RIVALS = [
   { id: 'crown', n: 'Зелені Корони', att: 8,  nft: 21, p: 1900, tr: 150, col: '#3ccf6e' },
   { id: 'night', n: 'Нічні Квакуни', att: 10, nft: 30, p: 2600, tr: 135, col: '#7b6cf6' },
@@ -207,10 +240,10 @@ const KEY = 'forpost-v3:' + (tgUser && Number.isFinite(+tgUser.id) ? +tgUser.id 
 const today = () => new Date().toISOString().slice(0, 10);
 const fresh = () => ({
   t: Date.now(), day: today(), att: 3, res: { f: 80, w: 80, s: 60 },
-  b: { hall: { l: 1, up: 0 }, farm: { l: 1, up: 0 }, reeds: { l: 1, up: 0 }, quarry: { l: 0, up: 0 }, tower: { l: 0, up: 0 }, pond: { l: 0, up: 0 }, fence: { l: 0, up: 0 } },
+  b: Object.fromEntries(ORDER.map(id => [id, { l: ['hall', 'farm', 'reeds'].includes(id) ? 1 : 0, up: 0 }])),
   pend: { farm: 0, reeds: 0, quarry: 0 },
   q: [0, 0, 0, 0], bonus: false, gate: 120, me: 0,
-  role: 'holder', tr: 120, raids: 3, intro: 0
+  role: 'holder', tr: 120, raids: 3, intro: 0, isl: 1, inv: {}
 });
 // Будь-які зіпсовані чи підроблені значення в сховищі замінюємо безпечними
 function sanitize(o) {
@@ -223,7 +256,10 @@ function sanitize(o) {
   f.q = [0, 1, 2, 3].map(i => (o.q && o.q[i]) ? 1 : 0);
   f.bonus = !!o.bonus; f.gate = num(o.gate, 120, 0, 600); f.me = num(o.me, 0, 0, 1e6);
   f.role = o.role === 'guest' ? 'guest' : 'holder';
-  f.tr = num(o.tr, 120, 0, 1e6); f.raids = Math.round(num(o.raids, 3, 0, 3)); f.att = Math.round(num(o.att, 3, 0, 3));
+  f.tr = num(o.tr, 120, 0, 1e6); f.raids = Math.round(num(o.raids, 3, 0, 3)); f.att = Math.round(num(o.att, 3, 0, 4));
+  f.isl = Math.round(num(o.isl, 1, 1, 3));
+  // Інвайти: лише відомі гравці й лише дозволені стани
+  AGENTS.forEach(a => { const v = o.inv && o.inv[a.id]; if (['pend', 'in', 'no'].includes(v)) f.inv[a.id] = v; });
   f.intro = o.intro ? 1 : 0; f.t = num(o.t, Date.now(), 0, Date.now());
   f.day = typeof o.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.day) ? o.day : today();
   return f;
@@ -240,7 +276,15 @@ const lvl = id => S.b[id].l;
 const cap = () => 60 + 40 * lvl('pond');
 const rate = id => (1 + lvl(id)) * (hasHall() ? 1.1 : 1); // Ратуша дає +10% виробітку
 const power = () => ORDER.reduce((p, id) => p + B[id].pw * lvl(id), 0);
-const canUp = id => id === 'hall' ? lvl('hall') < 5 : lvl(id) < lvl('hall');
+/* Рівень острова: всі доступні будівлі на рівні k+1 → острів росте до k+1 (максимум 3 у демо) */
+function islandLvl() {
+  let k = 1;
+  while (k < 3) { const list = ORDER.filter(id => B[id].isl <= k); if (list.every(id => lvl(id) >= k + 1)) k++; else break; }
+  return k;
+}
+const avail = id => B[id].isl <= islandLvl();
+const canUp = id => avail(id) && (id === 'hall' ? lvl('hall') < 5 : lvl(id) < lvl('hall'));
+const maxAtt = () => 3 + (lvl('pier') > 0 ? 1 : 0); // пристань дає +1 вилазку
 function cost(id) { const L = lvl(id), m = id === 'hall' ? 2 : 1; return { w: 20 * (L + 1) * m, s: 10 * (L + 1) * m }; }
 const upTime = id => 6 + 5 * (lvl(id) + 1);
 const can = c => Object.keys(c).every(k => S.res[k] >= c[k]);
@@ -251,11 +295,21 @@ function catchUp(sec) {
   ['farm', 'reeds', 'quarry'].forEach(id => { if (lvl(id) > 0) S.pend[id] = Math.min(cap(), S.pend[id] + rate(id) * sec); });
   ORDER.forEach(id => {
     const b = S.b[id];
-    if (b.up > 0) { b.up -= sec; if (b.up <= 0) { b.up = 0; b.l = Math.min(5, b.l + 1); changed = true; note(B[id].n + ': рівень ' + b.l + ' готовий.'); } }
+    if (b.up > 0) { b.up -= sec; if (b.up <= 0) { b.up = 0; b.l = Math.min(5, b.l + 1); changed = true; note(B[id].n + ': рівень ' + b.l + ' готовий. Будівля змінила вигляд!'); if (id === 'pier' && b.l === 1) S.att = Math.min(maxAtt(), S.att + 1); } }
   });
   return changed;
 }
-if (S.day !== today()) { S.day = today(); S.att = 3; S.raids = 3; S.q = [0, 0, 0, 0]; S.bonus = false; }
+// Острів виріс: святкуємо і показуємо нові місця
+function checkIsland() {
+  const k = islandLvl();
+  if (k > S.isl) {
+    S.isl = k; okBuzz();
+    note('Острів виріс до рівня ' + k + '! Нові місця: ' + ORDER.filter(id => B[id].isl === k).map(id => B[id].n).join(', ') + '.');
+    return true;
+  }
+  return false;
+}
+if (S.day !== today()) { S.day = today(); S.att = maxAtt(); S.raids = 3; S.q = [0, 0, 0, 0]; S.bonus = false; }
 const away = Math.min(3600, Math.max(0, Math.round((Date.now() - S.t) / 1000)));
 
 /* ---------- Малювання будівель (SVG) ---------- */
@@ -273,56 +327,120 @@ function drawHall(l) {
   if (l >= 5) s += `<path d="M-40 -36Q0 -92 40 -36" fill="none" stroke="#ffc21a" stroke-width="2.5"/>`;
   return s;
 }
+/* Кожна будівля має стадії вигляду: 1 — базова, 2-3 — покращена, 4-5 — розкішна (золото) */
 function drawTower(l) {
-  const h = 24 + l * 14;
-  return `<ellipse rx="22" ry="7" cy="2" fill="#3d4a30"/><rect x="-13" y="${-h}" width="26" height="${h}" rx="3" fill="#9aa4b0" stroke="#5d6672"/><rect x="-13" y="${-h}" width="8" height="${h}" fill="#b6bfca" opacity=".6"/>
-  <path d="M-13 ${-h / 2}H13M-6 ${-h / 2}V0M6 ${-h / 2}V0" stroke="#5d6672" stroke-width="1"/>
-  <path d="M-18 ${-h}L0 ${-h - 22}L18 ${-h}Z" fill="#d6563b"/><path d="M-18 ${-h}L0 ${-h - 22}L0 ${-h}Z" fill="#ef7a5c"/>
-  <ellipse cx="0" cy="${-h - 27}" rx="8" ry="5.5" fill="#6fd07a"/><circle cx="-4" cy="${-h - 32}" r="3" fill="#fff"/><circle cx="4" cy="${-h - 32}" r="3" fill="#fff"/><circle cx="-4" cy="${-h - 32}" r="1.3" fill="#111"/><circle cx="4" cy="${-h - 32}" r="1.3" fill="#111"/>
-  ${l >= 3 ? `<path d="M0 ${-h - 22}V${-h - 40}" stroke="#5b4630" stroke-width="1.5"/><path d="M0 ${-h - 40}l12 4-12 4Z" fill="#ffc21a"/>` : ''}`;
+  const h = 24 + l * 14, roof = l >= 5 ? '#ffc21a' : '#d6563b', roof2 = l >= 5 ? '#ffe27a' : '#ef7a5c';
+  let s = `<ellipse rx="22" ry="7" cy="2" fill="#3d4a30"/><rect x="-13" y="${-h}" width="26" height="${h}" rx="3" fill="${l >= 3 ? '#b8c0ca' : '#9aa4b0'}" stroke="#5d6672"/><rect x="-13" y="${-h}" width="8" height="${h}" fill="#fff" opacity=".18"/>
+  <path d="M-13 ${-h / 2}H13M-6 ${-h / 2}V0M6 ${-h / 2}V0" stroke="#5d6672" stroke-width="1"/><path d="M-4 0V-10a4 4 0 0 1 8 0V0Z" fill="#3a2a1b"/>`;
+  if (l >= 4) s += `<path d="M-16 ${-h}v-6h5v6h5v-6h5v6h5v-6h5v6h5v-6h4v6Z" fill="#8795a4"/>`;
+  s += `<path d="M-18 ${-h - (l >= 4 ? 6 : 0)}L0 ${-h - 22 - (l >= 4 ? 6 : 0)}L18 ${-h - (l >= 4 ? 6 : 0)}Z" fill="${roof}"/><path d="M-18 ${-h - (l >= 4 ? 6 : 0)}L0 ${-h - 22 - (l >= 4 ? 6 : 0)}L0 ${-h - (l >= 4 ? 6 : 0)}Z" fill="${roof2}"/>`;
+  const fy = -h - 27 - (l >= 4 ? 6 : 0);
+  s += `<ellipse cx="0" cy="${fy}" rx="8" ry="5.5" fill="#6fd07a"/><circle cx="-4" cy="${fy - 5}" r="3" fill="#fff"/><circle cx="4" cy="${fy - 5}" r="3" fill="#fff"/><circle cx="-4" cy="${fy - 5}" r="1.3" fill="#111"/><circle cx="4" cy="${fy - 5}" r="1.3" fill="#111"/>`;
+  if (l >= 2) s += `<path d="M13 ${-h + 8}h12l-4 5 4 5h-12Z" fill="#2fbf5f"/>`;
+  if (l >= 3) s += `<path d="M0 ${fy + 5 - 22}V${fy - 22}" stroke="#5b4630" stroke-width="1.5"/><path d="M0 ${fy - 22}l12 4-12 4Z" fill="#ffc21a"/>`;
+  return s;
 }
 function drawFarm(l) {
-  let s = `<ellipse rx="32" ry="11" cy="2" fill="#1f6f86"/><ellipse rx="26" ry="7" cy="1" fill="#2d8fa8" opacity=".7"/><rect x="-30" y="-34" width="4" height="36" fill="#7d5c36"/><rect x="26" y="-34" width="4" height="36" fill="#7d5c36"/>
+  const r = 32 + l * 2, post = l >= 5 ? '#ffc21a' : '#7d5c36';
+  let s = `<ellipse rx="${r}" ry="11" cy="2" fill="#1f6f86"/><ellipse rx="${r - 6}" ry="7" cy="1" fill="#2d8fa8" opacity=".7"/><rect x="-30" y="-34" width="4" height="36" fill="${post}"/><rect x="26" y="-34" width="4" height="36" fill="${post}"/>
   <path d="M-28 -32H28M-28 -20H28M-28 -8H28M-14 -34V0M0 -34V0M14 -34V0" stroke="#eae4c4" stroke-width="1" opacity=".55"/>`;
+  if (l >= 2) s += `<rect x="-2" y="-34" width="4" height="36" fill="${post}"/><path d="M-28 -26H28M-28 -14H28" stroke="#eae4c4" stroke-width=".8" opacity=".4"/>`;
+  if (l >= 3) s += `<path d="M-36 -34L0 -52L36 -34Z" fill="#8d6a40"/><path d="M-36 -34L0 -52L0 -34Z" fill="#a8824f"/>`;
+  if (l >= 4) s += `<circle cx="0" cy="-40" r="5" fill="#ffe27a"/><circle cx="0" cy="-40" r="9" fill="#ffe27a" opacity=".25"/>`;
   for (let i = 0; i < 3 + l * 2; i++) s += `<circle class="fl" style="animation-delay:${i * .37}s" cx="${-22 + (i * 17) % 44}" cy="${-28 + (i * 11) % 26}" r="2" fill="#ffd978"/>`;
   return s;
 }
 function drawReeds(l) {
-  let s = `<ellipse rx="34" ry="10" cy="2" fill="#3d4a30"/><rect x="-16" y="-26" width="32" height="26" rx="3" fill="#d8b678"/><rect x="-16" y="-26" width="10" height="26" fill="#e8ca90" opacity=".6"/><path d="M-22 -24L0 -46L22 -24Z" fill="#9a7440"/><path d="M-4 0V-12h8V0Z" fill="${night() ? '#ffd56b' : '#5a4129'}"/>`;
+  const big = l >= 3, w = big ? 40 : 32, win = night() ? '#ffd56b' : '#5a4129', roofTrim = l >= 5 ? '#ffc21a' : '#7a5a30';
+  let s = `<ellipse rx="${34 + l * 2}" ry="10" cy="2" fill="#3d4a30"/><rect x="${-w / 2}" y="-26" width="${w}" height="26" rx="3" fill="#d8b678"/><rect x="${-w / 2}" y="-26" width="10" height="26" fill="#e8ca90" opacity=".6"/><path d="M-4 0V-12h8V0Z" fill="${win}"/>`;
+  if (big) s += `<rect x="-14" y="-44" width="28" height="18" rx="2" fill="#cfa96a"/><rect x="-5" y="-40" width="10" height="8" fill="${win}"/><path d="M-20 -42L0 -60L20 -42Z" fill="#9a7440" stroke="${roofTrim}" stroke-width="2"/>`;
+  else s += `<path d="M-22 -24L0 -46L22 -24Z" fill="#9a7440" stroke="${roofTrim}" stroke-width="${l >= 2 ? 1.5 : 0}"/>`;
+  if (l >= 2) s += `<rect x="8" y="${big ? -62 : -44}" width="5" height="10" fill="#8795a4"/><circle class="fl" cx="11" cy="${big ? -68 : -50}" r="3" fill="#fff" opacity=".5"/><circle class="fl" style="animation-delay:.6s" cx="14" cy="${big ? -74 : -56}" r="2.4" fill="#fff" opacity=".35"/>`;
+  if (l >= 4) s += `<path d="M-30 2V-6M-24 2V-6M24 2V-6M30 2V-6M-30 -4H-22M22 -4H30" stroke="#8d6a40" stroke-width="2"/>`;
   const n = 4 + l * 2;
-  for (let i = 0; i < n; i++) { const x = -34 + i * (68 / (n - 1)), h = 20 + (i * 7) % 16; s += `<path d="M${x} 2V${-h}" stroke="#6b8f3c" stroke-width="2"/><ellipse cx="${x}" cy="${-h}" rx="2" ry="5" fill="#5a4129"/>`; }
+  for (let i = 0; i < n; i++) { const x = -36 + i * (72 / (n - 1)), h = 20 + (i * 7) % 16; if (Math.abs(x) < w / 2 + 2) continue; s += `<path d="M${x} 2V${-h}" stroke="#6b8f3c" stroke-width="2"/><ellipse cx="${x}" cy="${-h}" rx="2" ry="5" fill="#5a4129"/>`; }
   return s;
 }
 function drawQuarry(l) {
-  let s = `<ellipse rx="36" ry="11" cy="2" fill="#4b5638"/>`;
+  let s = `<ellipse rx="${36 + l * 2}" ry="11" cy="2" fill="#4b5638"/>`;
   const rocks = [[-16, -6, 16, 10], [10, -8, 18, 12], [-2, -20, 14, 10], [24, -2, 10, 7], [-28, -2, 9, 6], [0, -32, 10, 8]];
   for (let i = 0; i < Math.min(rocks.length, 2 + l); i++) { const r = rocks[i]; s += `<ellipse cx="${r[0]}" cy="${r[1]}" rx="${r[2]}" ry="${r[3]}" fill="${i % 2 ? '#a7b4c2' : '#8795a4'}" stroke="#5d6672"/><ellipse cx="${r[0] - r[2] / 3}" cy="${r[1] - r[3] / 3}" rx="${r[2] / 3}" ry="${r[3] / 4}" fill="#fff" opacity=".25"/>`; }
-  return s + `<path d="M26 -14L40 -34" stroke="#7d5c36" stroke-width="3"/><path d="M34 -38L46 -30" stroke="#c9d2da" stroke-width="3"/>`;
+  s += `<path d="M26 -14L40 -34" stroke="#7d5c36" stroke-width="3"/><path d="M34 -38L46 -30" stroke="#c9d2da" stroke-width="3"/>`;
+  if (l >= 3) s += `<g transform="translate(-34 4)"><rect x="-10" y="-10" width="20" height="9" rx="2" fill="#6b4a2b"/><ellipse cx="0" cy="-11" rx="8" ry="3" fill="#a7b4c2"/><circle cx="-6" cy="0" r="3" fill="#333"/><circle cx="6" cy="0" r="3" fill="#333"/></g>`;
+  if (l >= 4) s += `<path d="M-40 2V-46H-14" stroke="#8d6a40" stroke-width="3" fill="none"/><path d="M-16 -46V-36" stroke="#ccc"/><rect x="-20" y="-36" width="8" height="6" fill="#8795a4"/>`;
+  if (l >= 5) s += [[-10, -12], [14, -14], [0, -30], [-24, -4]].map(([x, y], i) => `<circle class="tw" style="animation-delay:${i * .5}s" cx="${x}" cy="${y}" r="2.2" fill="#ffc21a"/>`).join('');
+  return s;
 }
 function drawPond(l) {
   const r = 34 + l * 4;
-  return `<ellipse rx="${r}" ry="${12 + l}" fill="#2d9fb0" stroke="#1d6a83" stroke-width="2"/><ellipse rx="${r * .6}" ry="${(12 + l) * .45}" cx="-6" cy="-3" fill="#5fd0dc" opacity=".45"/><ellipse cx="${-r / 2}" cy="-2" rx="11" ry="4.5" fill="#78c46b"/><ellipse cx="${r / 3}" cy="3" rx="9" ry="3.5" fill="#6bb35f"/>
-  ${l >= 3 ? `<circle cx="${-r / 2}" cy="-5" r="3" fill="#f4a6c0"/>` : ''}`;
+  let s = `<ellipse rx="${r}" ry="${12 + l}" fill="#2d9fb0" stroke="#1d6a83" stroke-width="2"/><ellipse rx="${r * .6}" ry="${(12 + l) * .45}" cx="-6" cy="-3" fill="#5fd0dc" opacity=".45"/><ellipse cx="${-r / 2}" cy="-2" rx="11" ry="4.5" fill="#78c46b"/><ellipse cx="${r / 3}" cy="3" rx="9" ry="3.5" fill="#6bb35f"/>`;
+  if (l >= 2) s += `<circle cx="${-r / 2}" cy="-5" r="3" fill="#f4a6c0"/>`;
+  if (l >= 3) s += `<path d="M-${r * .35} 2Q0 -16 ${r * .35} 2" fill="none" stroke="#8d6a40" stroke-width="5"/><path d="M-${r * .35} 2Q0 -16 ${r * .35} 2" fill="none" stroke="#b88a55" stroke-width="2"/>`;
+  if (l >= 4) s += `<path d="M${r * .55} 0V-16" stroke="#9fe6f0" stroke-width="3"/><circle class="fl" cx="${r * .55 - 4}" cy="-14" r="1.8" fill="#bff3fa"/><circle class="fl" style="animation-delay:.5s" cx="${r * .55 + 4}" cy="-12" r="1.8" fill="#bff3fa"/>`;
+  if (l >= 5) s += `<ellipse class="fl" cx="${-r * .2}" cy="4" rx="5" ry="2" fill="#ffc21a"/>`;
+  return s;
 }
-function drawFence(l) {
+// Нові будівлі (відкриваються з ростом острова)
+function drawLighthouse(l) {
+  const h = 40 + l * 6, nt = night(), top = l >= 5 ? '#ffc21a' : '#d6563b';
+  let s = `<ellipse rx="24" ry="8" cy="2" fill="#6b7480"/><ellipse cx="-10" cy="-2" rx="9" ry="5" fill="#8795a4"/><path d="M-11 0L-7 ${-h}H7L11 0Z" fill="#f4f4f5"/>`;
+  for (let i = 1; i < 4; i++) { const y = -h * i / 4; s += `<path d="M${-11 + 4 * i / 4 - .5} ${y + 5}L${-11 + 4 * i / 4} ${y - 4}H${11 - 4 * i / 4}L${11 - 4 * i / 4 + .5} ${y + 5}Z" fill="#d6563b"/>`; }
+  if (l >= 3) s += `<rect x="-11" y="${-h - 2}" width="22" height="3" fill="#333"/>`;
+  s += `<rect x="-6" y="${-h - 12}" width="12" height="10" fill="${nt ? '#ffe27a' : '#cdeffa'}"/><path d="M-8 ${-h - 12}L0 ${-h - 22}L8 ${-h - 12}Z" fill="${top}"/>`;
+  if (nt) s += `<path d="M6 ${-h - 7}L70 ${-h - 30}L70 ${-h + 16}Z" fill="#fff6a0" opacity=".22"/><circle cx="0" cy="${-h - 7}" r="10" fill="#ffe27a" opacity=".3"/>`;
+  return s;
+}
+function drawPier(l) {
+  const len = 44 + l * 8, wood = l >= 5 ? '#e0b24a' : '#a87c4a';
+  let s = `<rect x="-20" y="-6" width="${len}" height="11" rx="2" fill="${wood}" stroke="#6b4a2b"/>`;
+  for (let x = -14; x < len - 20; x += 8) s += `<path d="M${x} -6V5" stroke="#6b4a2b" stroke-width=".8"/>`;
+  s += `<rect x="-18" y="4" width="3" height="8" fill="#6b4a2b"/><rect x="${len - 26}" y="4" width="3" height="8" fill="#6b4a2b"/>`;
+  if (l >= 2) s += `<g class="fl"><path d="M${len - 14} 14Q${len} 24 ${len + 16} 14Z" fill="#8d6a40"/><path d="M${len} 12V-14L${len + 14} 10Z" fill="#fff"/></g>`;
+  if (l >= 3) s += `<rect x="-12" y="-16" width="10" height="10" fill="#b88a55" stroke="#6b4a2b"/><rect x="0" y="-14" width="8" height="8" fill="#c9a06a" stroke="#6b4a2b"/>`;
+  if (l >= 4) s += `<g class="fl" style="animation-delay:.8s"><path d="M${len - 44} 22Q${len - 32} 30 ${len - 20} 22Z" fill="#7a5a30"/></g>`;
+  if (l >= 5) s += `<path d="M-20 -6V-26" stroke="#5b4630" stroke-width="2"/><path d="M-20 -26l12 4-12 4Z" fill="#ffc21a"/>`;
+  return s;
+}
+function drawArena(l) {
+  const rim = l >= 5 ? '#ffc21a' : '#9aa4b0';
+  let s = `<ellipse rx="36" ry="15" cy="2" fill="#5d6672"/><ellipse rx="34" ry="13" fill="${rim}"/><ellipse rx="26" ry="9" fill="#e8cf95"/>`;
+  if (l >= 3) s += `<ellipse rx="31" ry="11.5" fill="none" stroke="#7e8c9a" stroke-width="2" stroke-dasharray="3 2"/>`;
+  s += `<path d="M-6 -2l12 4M6 -2l-12 4" stroke="#8d6a40" stroke-width="2"/>`;
+  if (l >= 2) [['#2fbf5f', -30], ['#7b6cf6', 0], ['#ff8a1f', 30]].forEach(([c, x]) => { s += `<path d="M${x} -8V-30" stroke="#5b4630" stroke-width="1.5"/><path d="M${x} -30h12l-3 4 3 4h-12Z" fill="${c}"/>`; });
+  if (l >= 4) s += `<path d="M-36 2V-6M36 2V-6" stroke="#5b4630" stroke-width="3"/><circle cx="-36" cy="-9" r="3" fill="#ff8a1f"/><circle cx="36" cy="-9" r="3" fill="#ff8a1f"/>`;
+  return s;
+}
+function drawStatue(l) {
+  const c = l >= 3 ? '#ffc21a' : '#a7b4c2', c2 = l >= 3 ? '#ffe27a' : '#c9d2da';
+  let s = `<ellipse rx="22" ry="7" cy="2" fill="#5d6672"/><rect x="-14" y="-16" width="28" height="16" rx="2" fill="#8795a4"/><rect x="-16" y="-18" width="32" height="4" fill="#9aa4b0"/>
+  <ellipse cy="-28" rx="14" ry="10" fill="${c}"/><ellipse cy="-40" rx="10" ry="7" fill="${c}"/><circle cx="-5" cy="-46" r="4" fill="${c2}"/><circle cx="5" cy="-46" r="4" fill="${c2}"/><circle cx="-5" cy="-46" r="1.5" fill="#555"/><circle cx="5" cy="-46" r="1.5" fill="#555"/>`;
+  if (l >= 2) s += `<path d="M-8 -50l3-7 3 4 2-6 2 6 3-4 3 7Z" fill="#ffc21a" stroke="#8a6300" stroke-width=".6"/>`;
+  if (l >= 4) s += `<path d="M-24 2V-20M24 2V-20" stroke="#5b4630" stroke-width="2"/><circle class="tw" cx="-24" cy="-23" r="3" fill="#ff8a1f"/><circle class="tw" style="animation-delay:.5s" cx="24" cy="-23" r="3" fill="#ff8a1f"/>`;
+  if (l >= 5) s += `<path d="M-14 -14Q-22 -30 -12 -38M14 -14Q22 -30 12 -38" stroke="#2fbf5f" stroke-width="2.5" fill="none"/>`;
+  return s;
+}
+function drawFence(l, sc) {
   if (l <= 0) return '';
-  const n = 8 + l * 6;
+  const n = Math.round((8 + l * 6) * sc), rx = 134 * sc, ry = 124 * sc, wood = l >= 5 ? '#e0b24a' : l >= 3 ? '#9aa4b0' : '#b88a55';
   let s = '';
   for (let i = 0; i < n; i++) {
-    const a = Math.PI * 2 * i / n, x = 187 + Math.cos(a) * 134, y = 232 + Math.sin(a) * 118;
-    s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M-3 0V-${10 + l * 1.5}L0 -${15 + l * 1.5}L3 -${10 + l * 1.5}V0Z" fill="#b88a55" stroke="#5a4129" stroke-width=".8"/></g>`;
+    const a = Math.PI * 2 * i / n, x = 188 + Math.cos(a) * rx, y = 232 + Math.sin(a) * ry;
+    s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M-3 0V-${10 + l * 1.5}L0 -${15 + l * 1.5}L3 -${10 + l * 1.5}V0Z" fill="${wood}" stroke="#5a4129" stroke-width=".8"/></g>`;
   }
   return s;
 }
-const DRAW = { hall: drawHall, tower: drawTower, farm: drawFarm, reeds: drawReeds, quarry: drawQuarry, pond: drawPond };
+const DRAW = { hall: drawHall, tower: drawTower, farm: drawFarm, reeds: drawReeds, quarry: drawQuarry, pond: drawPond, lighthouse: drawLighthouse, pier: drawPier, arena: drawArena, statue: drawStatue };
 // Дерево: кілька кіл + відблиск
 const tree = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" filter="url(#sh)"><rect x="-2" y="-6" width="4" height="10" fill="#6b4a2b"/><circle cy="-14" r="11" fill="#2e8a3e"/><circle cx="-7" cy="-9" r="8" fill="#349a45"/><circle cx="7" cy="-9" r="8" fill="#2a7f39"/><circle cx="-3" cy="-18" r="4" fill="#5fc46a" opacity=".7"/></g>`;
 
 let sel = null, tab = 'map';
 function bubbleOn(id) { return lvl(id) > 0 && S.pend[id] >= 10; }
 function mapSVG() {
-  const nt = night();
-  let s = `<svg viewBox="0 0 360 440" role="img" aria-label="Острів жаб із будівлями">
+  const nt = night(), k = islandLvl(), sc = ISL[k].s, z = ISL[k].z;
+  // Камера: що більший острів, то ширший огляд (viewBox), центр на кувшинці
+  const vw = 360 * z, vh = 440 * z, vx = 188 - vw / 2 - (z - 1) * 8, vy = 232 - vh / 2 - (z - 1) * 10;
+  const isle = inner => `<g transform="translate(188 232) scale(${sc}) translate(-188 -232)">${inner}</g>`;
+  let s = `<svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" role="img" aria-label="Острів жаб, рівень ${k}">
   <defs>
     <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nt ? '#1b3f66' : '#2a8fc0'}"/><stop offset="1" stop-color="${nt ? '#0a1730' : '#0f3e66'}"/></linearGradient>
     <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8bdc5e"/><stop offset="1" stop-color="#3f9a3a"/></linearGradient>
@@ -330,28 +448,29 @@ function mapSVG() {
     <radialGradient id="sun" cx="25%" cy="15%" r="60%"><stop offset="0" stop-color="#fff6c8" stop-opacity=".35"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
     <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#000" flood-opacity=".35"/></filter>
   </defs>
-  <rect width="360" height="440" fill="url(#sea)"/>
-  <path class="wv" d="M10 60q20-8 40 0t40 0" fill="none" stroke="#7cc7ea" stroke-opacity=".35" stroke-width="2"/>
-  <path class="wv" d="M250 40q20-8 40 0t40 0" fill="none" stroke="#7cc7ea" stroke-opacity=".35" stroke-width="2"/>
-  <path class="wv" d="M260 400q20-8 40 0t40 0" fill="none" stroke="#7cc7ea" stroke-opacity=".35" stroke-width="2"/>
-  <path class="wv" d="M14 380q20-8 40 0t40 0" fill="none" stroke="#7cc7ea" stroke-opacity=".35" stroke-width="2"/>
-  <ellipse class="rip" cx="60" cy="90" rx="30" ry="8" fill="none" stroke="#9fdcf5" stroke-opacity=".4"/><ellipse class="rip" style="animation-delay:1.4s" cx="300" cy="370" rx="34" ry="9" fill="none" stroke="#9fdcf5" stroke-opacity=".4"/>
-  <g><ellipse cx="320" cy="80" rx="16" ry="6" fill="#2f9a55"/><circle cx="324" cy="78" r="3" fill="#f6a8c4"/></g><g><ellipse cx="30" cy="150" rx="14" ry="5" fill="#2f9a55"/></g><g><ellipse cx="330" cy="330" rx="13" ry="5" fill="#2f9a55"/><circle cx="327" cy="328" r="2.5" fill="#fff3a0"/></g>
-  <path d="M60 244C42 174 110 106 190 110C272 104 332 164 316 250C326 326 262 380 180 376C100 380 40 326 60 244Z" fill="#06203a" opacity=".45"/>
+  <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="url(#sea)"/>
+  ${[[10, 60], [250, 40], [260, 420], [14, 400], [-40, 250], [380, 180]].map(([x, y]) => `<path class="wv" d="M${x} ${y}q20-8 40 0t40 0" fill="none" stroke="#7cc7ea" stroke-opacity=".35" stroke-width="2"/>`).join('')}
+  <ellipse class="rip" cx="40" cy="70" rx="30" ry="8" fill="none" stroke="#9fdcf5" stroke-opacity=".4"/><ellipse class="rip" style="animation-delay:1.4s" cx="330" cy="400" rx="34" ry="9" fill="none" stroke="#9fdcf5" stroke-opacity=".4"/>
+  <g><ellipse cx="350" cy="60" rx="16" ry="6" fill="#2f9a55"/><circle cx="354" cy="58" r="3" fill="#f6a8c4"/></g><g><ellipse cx="10" cy="120" rx="14" ry="5" fill="#2f9a55"/></g><g><ellipse cx="360" cy="410" rx="13" ry="5" fill="#2f9a55"/><circle cx="357" cy="408" r="2.5" fill="#fff3a0"/></g>
+  ${isle(`<path d="M60 244C42 174 110 106 190 110C272 104 332 164 316 250C326 326 262 380 180 376C100 380 40 326 60 244Z" fill="#06203a" opacity=".45"/>
   <path d="M56 230C38 160 108 90 190 94C274 88 336 150 320 236C330 314 264 368 180 364C98 368 36 314 56 230Z" fill="url(#sand)"/>
   <path d="M68 230C54 166 118 104 190 106C262 100 320 158 306 234C316 304 256 354 180 352C106 356 52 304 68 230Z" fill="url(#grass)"/>
-  <path d="M96 232C90 180 140 132 190 134C246 130 284 176 276 232C282 290 236 326 184 322C132 326 90 288 96 232Z" fill="#7fcf55" opacity=".55"/>
+  <path d="M96 232C90 180 140 132 190 134C246 130 284 176 276 232C282 290 236 326 184 322C132 326 90 288 96 232Z" fill="#7fcf55" opacity=".55"/>`)}
   <path d="M130 235C240 245 150 300 245 292" fill="none" stroke="#d9b277" stroke-width="12" stroke-linecap="round" opacity=".8"/>
-  <path d="M130 235C240 245 150 300 245 292" fill="none" stroke="#c49a5c" stroke-width="12" stroke-linecap="round" stroke-dasharray="2 14" opacity=".6"/>
+  ${k >= 2 ? '<path d="M245 292C290 290 300 296 318 300M150 252C140 300 130 340 124 378" fill="none" stroke="#d9b277" stroke-width="10" stroke-linecap="round" opacity=".75"/>' : ''}
+  ${k >= 3 ? '<path d="M150 252C120 300 100 330 80 356M215 200C250 160 270 130 290 100" fill="none" stroke="#bfc6cf" stroke-width="10" stroke-linecap="round" opacity=".8"/><path d="M150 252C120 300 100 330 80 356M215 200C250 160 270 130 290 100" fill="none" stroke="#8795a4" stroke-width="10" stroke-linecap="round" stroke-dasharray="3 6" opacity=".6"/>' : ''}
   ${[[150, 150, '#ffe066'], [230, 330, '#ff9ec0'], [120, 320, '#fff'], [300, 210, '#ffe066'], [92, 210, '#ff9ec0'], [216, 130, '#fff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2" fill="${c}"/>`).join('')}
   ${tree(150, 128, .9)}${tree(306, 210, .85)}${tree(78, 312, .9)}${tree(240, 344, .8)}${tree(212, 124, .7)}
-  ${drawFence(lvl('fence'))}`;
-  ORDER.filter(id => id !== 'fence').sort((a, b) => B[a].y - B[b].y).forEach(id => {
-    const b = B[id], L = lvl(id), up = S.b[id].up > 0;
+  ${k >= 2 ? tree(40, 236, .9) + tree(338, 200, .8) + tree(250, 396, .75) : ''}${k >= 3 ? tree(26, 300, .85) + tree(326, 140, .8) + tree(140, 62, .75) + tree(200, 420, .7) : ''}
+  ${drawFence(lvl('fence'), sc)}`;
+  ORDER.filter(id => id !== 'fence' && avail(id)).sort((a, b) => B[a].y - B[b].y).forEach(id => {
+    const b = B[id], L = lvl(id), up = S.b[id].up > 0, fresh = B[id].isl === k && k > 1 && L === 0;
     if (L === 0 && !up) {
-      s += `<g data-b="${id}" style="cursor:pointer"><ellipse cx="${b.x}" cy="${b.y}" rx="30" ry="12" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-opacity=".8" stroke-dasharray="4 3"/><text x="${b.x}" y="${b.y + 5}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">+</text><rect x="${b.x - 38}" y="${b.y + 16}" width="76" height="15" rx="7.5" fill="rgba(10,10,12,.6)"/><text x="${b.x}" y="${b.y + 27}" text-anchor="middle" font-size="9" fill="#fff">${b.n}</text><circle data-b="${id}" cx="${b.x}" cy="${b.y - 10}" r="34" fill="transparent"/></g>`;
+      s += `<g data-b="${id}" style="cursor:pointer"><ellipse cx="${b.x}" cy="${b.y}" rx="30" ry="12" fill="${fresh ? 'rgba(255,194,26,.25)' : 'rgba(255,255,255,.14)'}" stroke="${fresh ? '#ffc21a' : '#fff'}" stroke-opacity=".9" stroke-dasharray="4 3"/><text x="${b.x}" y="${b.y + 5}" text-anchor="middle" font-size="16" font-weight="700" fill="${fresh ? '#ffc21a' : '#fff'}">+</text><rect x="${b.x - ((fresh ? 6 : 0) + b.n.length) * 2.6 - 8}" y="${b.y + 16}" width="${((fresh ? 6 : 0) + b.n.length) * 5.2 + 16}" height="15" rx="7.5" fill="rgba(10,10,12,.65)"/><text x="${b.x}" y="${b.y + 27}" text-anchor="middle" font-size="9" fill="${fresh ? '#ffc21a' : '#fff'}">${fresh ? 'Нове: ' : ''}${b.n}</text><circle data-b="${id}" cx="${b.x}" cy="${b.y - 10}" r="34" fill="transparent"/></g>`;
     } else {
       s += `<g data-b="${id}" style="cursor:pointer" opacity="${up && L === 0 ? .55 : 1}">${g(b.x, b.y, DRAW[id](Math.max(L, 1)))}`;
+      // Максимальний рівень: золоті іскри навколо
+      if (L >= 5) s += [[-30, -40], [28, -56], [-20, -70], [34, -20]].map(([dx, dy], i) => `<path class="tw" style="animation-delay:${i * .4}s" d="M${b.x + dx} ${b.y + dy - 4}l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2Z" fill="#ffe27a"/>`).join('');
       if (L > 0) s += `<circle cx="${b.x + 26}" cy="${b.y - 4}" r="8.5" fill="#111" stroke="#ffc21a" stroke-width="1.5"/><text x="${b.x + 26}" y="${b.y - 1}" text-anchor="middle" font-size="9" font-weight="800" fill="#ffc21a">${L}</text>`;
       if (up) s += `<rect x="${b.x - 26}" y="${b.y - 30}" width="52" height="16" rx="8" fill="#111" stroke="#2fbf5f"/><text data-timer="${id}" x="${b.x}" y="${b.y - 19}" text-anchor="middle" font-size="9" font-weight="700" fill="#7be38f">${Math.ceil(S.b[id].up)} с</text>`;
       s += `<circle data-b="${id}" cx="${b.x}" cy="${b.y - 20}" r="36" fill="transparent"/></g>`;
@@ -359,18 +478,26 @@ function mapSVG() {
     if (sel === id) s += `<ellipse cx="${b.x}" cy="${b.y + 3}" rx="44" ry="16" fill="none" stroke="#ffc21a" stroke-width="2.5" stroke-dasharray="5 4"/>`;
     if (B[id].k && bubbleOn(id)) s += `<g class="bub" data-collect="${id}"><circle cx="${b.x + 22}" cy="${b.y - 64}" r="14" fill="#ffc21a" stroke="#fff" stroke-width="2"/><text x="${b.x + 22}" y="${b.y - 60}" text-anchor="middle" font-size="11" font-weight="800" fill="#241a00">${Math.floor(S.pend[id])}</text></g>`;
   });
-  // Візуал холдера: золотий прапор клану біля кувшинки
   if (isHolder()) s += `<g filter="url(#sh)"><path d="M146 236V188" stroke="#5b4630" stroke-width="2.5"/><path d="M146 188h26l-7 8 7 8h-26Z" fill="#ffc21a" stroke="#8a6300" stroke-width=".8"/><circle cx="156" cy="196" r="3" fill="#2fbf5f"/></g>`;
-  // Хмаринки з тінню, що пропливають над островом
-  s += `<g class="cl" opacity=".55"><ellipse cx="0" cy="70" rx="34" ry="11" fill="#fff"/><ellipse cx="22" cy="64" rx="20" ry="10" fill="#fff"/></g>`;
-  // Вечір: острів темнішає, вікна світяться, світлячки
-  if (nt) s += `<rect width="360" height="440" fill="#120c3a" opacity=".28" pointer-events="none"/>${[[120, 200], [250, 230], [200, 300], [90, 260], [280, 180], [170, 160]].map(([x, y], i) => `<circle class="tw" style="animation-delay:${i * .4}s" cx="${x}" cy="${y}" r="1.8" fill="#fff6a0"/>`).join('')}`;
-  else s += `<rect width="360" height="440" fill="url(#sun)" pointer-events="none"/>`;
-  if (hasHall()) s += `<g><rect x="80" y="396" width="200" height="26" rx="13" fill="#111" stroke="#ffc21a"/><path d="M98 415l3-9 4 5 4-8 4 8 4-5 3 9Z" fill="#ffc21a"/><text x="190" y="413" text-anchor="middle" font-size="11" font-weight="700" fill="#ffc21a">Клан тримає Ратушу · +10%</text></g>`;
-  s += `<path data-b="fence" d="M53 232A134 118 0 0 1 187 114M321 232A134 118 0 0 1 187 350" fill="none" stroke="transparent" stroke-width="26" style="cursor:pointer"/>`;
-  if (lvl('fence') === 0 && S.b.fence.up <= 0) s += `<g data-b="fence" style="cursor:pointer"><rect x="22" y="222" width="58" height="20" rx="10" fill="rgba(10,10,12,.7)" stroke="#fff" stroke-dasharray="3 3" data-b="fence"/><text x="51" y="236" text-anchor="middle" font-size="10" fill="#fff" data-b="fence">+ паркан</text></g>`;
-  if (S.b.fence.up > 0) s += `<rect x="22" y="222" width="58" height="20" rx="10" fill="#111" stroke="#2fbf5f"/><text data-timer="fence" x="51" y="236" text-anchor="middle" font-size="10" fill="#7be38f">${Math.ceil(S.b.fence.up)} с</text>`;
+  s += `<g class="cl" opacity=".55"><ellipse cx="0" cy="${vy + 70}" rx="34" ry="11" fill="#fff"/><ellipse cx="22" cy="${vy + 64}" rx="20" ry="10" fill="#fff"/></g>`;
+  if (nt) s += `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#120c3a" opacity=".28" pointer-events="none"/>${[[120, 200], [250, 230], [200, 300], [90, 260], [280, 180], [170, 160]].map(([x, y], i) => `<circle class="tw" style="animation-delay:${i * .4}s" cx="${x}" cy="${y}" r="1.8" fill="#fff6a0"/>`).join('')}`;
+  else s += `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="url(#sun)" pointer-events="none"/>`;
+  const by = vy + vh - 44 * z;
+  if (hasHall()) s += `<g transform="translate(${188 - 100 * z} ${by}) scale(${z})"><rect width="200" height="26" rx="13" fill="#111" stroke="#ffc21a"/><path d="M18 19l3-9 4 5 4-8 4 8 4-5 3 9Z" fill="#ffc21a"/><text x="110" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#ffc21a">Клан тримає Ратушу · +10%</text></g>`;
+  // Паркан: невидима широка зона натискання по колу
+  const rx = 134 * sc, ry = 124 * sc;
+  s += `<path data-b="fence" d="M${188 - rx} 232A${rx} ${ry} 0 0 1 188 ${232 - ry}M${188 + rx} 232A${rx} ${ry} 0 0 1 188 ${232 + ry}" fill="none" stroke="transparent" stroke-width="26" style="cursor:pointer"/>`;
+  const fx = 188 - rx;
+  if (lvl('fence') === 0 && S.b.fence.up <= 0) s += `<g data-b="fence" style="cursor:pointer"><rect x="${fx - 29}" y="222" width="58" height="20" rx="10" fill="rgba(10,10,12,.7)" stroke="#fff" stroke-dasharray="3 3" data-b="fence"/><text x="${fx}" y="236" text-anchor="middle" font-size="10" fill="#fff" data-b="fence">+ паркан</text></g>`;
+  if (S.b.fence.up > 0) s += `<rect x="${fx - 29}" y="222" width="58" height="20" rx="10" fill="#111" stroke="#2fbf5f"/><text data-timer="fence" x="${fx}" y="236" text-anchor="middle" font-size="10" fill="#7be38f">${Math.ceil(S.b.fence.up)} с</text>`;
   return s + '</svg>';
+}
+// Плашка зверху мапи: рівень острова і що треба для наступного
+function islandHint() {
+  const k = islandLvl();
+  if (k >= 3) return `Острів <b>рів. 3</b> · максимум у демо`;
+  const list = ORDER.filter(id => B[id].isl <= k), ok = list.filter(id => lvl(id) >= k + 1).length;
+  return `Острів <b>рів. ${k}</b> · до розширення: усі будівлі на ${k + 1} рів. (${ok}/${list.length})`;
 }
 const costHTML = c => `<div class="costs">${Object.keys(c).map(k => `<span class="cost ${S.res[k] >= c[k] ? '' : 'no'}"><i class="dot ${k}"></i>${c[k]} ${RES[k].toLowerCase()}</span>`).join('')}</div>`;
 function sheetHTML() {
@@ -406,7 +533,7 @@ function questsHTML() {
 const ENEMY = () => [{ id: 'cats', n: 'Коти', place: 'Дахи', p: Math.round(power() * .8 + 15) }, { id: 'dogs', n: 'Собаки', place: 'Двір', p: Math.round(power() * 1.25 + 25) }];
 function sortiesHTML() {
   const P = power();
-  let h = `<div class="card"><div class="row"><h3>Вилазки</h3><span class="pill">для всіх</span></div><p class="sub">Тренувальні походи. Твоя сила ${P}. Похід коштує 20 мух, спроб сьогодні: ${S.att} із 3.</p>`;
+  let h = `<div class="card"><div class="row"><h3>Вилазки</h3><span class="pill">для всіх</span></div><p class="sub">Тренувальні походи. Твоя сила ${P}. Похід коштує 20 мух, спроб сьогодні: ${S.att} із ${maxAtt()}.</p>`;
   ENEMY().forEach(e => {
     const ch = Math.round(Math.min(.85, Math.max(.2, P / (P + e.p))) * 100);
     h += `<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><div><div>${e.n} · ${e.place}</div><div class="sub">Сила ${e.p} · шанс ${ch}%</div></div><button class="btn alt" style="width:auto" data-act="atk" data-id="${e.id}" aria-disabled="${S.att < 1 || S.res.f < 20}">Атакувати</button></div>`;
@@ -427,17 +554,42 @@ function frog(k, w = 56) {
     r: `<path d="M-15 4Q0 11 15 4L15 9Q0 16 -15 9Z" fill="#e25b5b"/>`, c: '' }[k];
   return `<svg viewBox="-24 -46 48 64" width="${w}" height="${Math.round(w * 4 / 3)}" aria-hidden="true"><ellipse cy="16" rx="18" ry="3" fill="#000" opacity=".3"/><ellipse cy="4" rx="20" ry="13" fill="${c}"/><ellipse cy="-10" rx="14" ry="10" fill="${c}"/><ellipse cx="-6" cy="-12" rx="6" ry="3" fill="#fff" opacity=".2"/><circle cx="-7" cy="-18" r="5.5" fill="#fff"/><circle cx="7" cy="-18" r="5.5" fill="#fff"/><circle cx="-7" cy="-18" r="2.4" fill="#111"/><circle cx="7" cy="-18" r="2.4" fill="#111"/><path d="M-6 -6Q0 -2 6 -6" stroke="#1a3a1a" stroke-width="1.5" fill="none"/>${acc}</svg>`;
 }
-function ava(name, f, on, cmd) {
-  return `<div class="mem"><div class="ava ${f ? 'h' : ''} ${on ? '' : 'off'}">${cmd ? '<i class="cr"></i>' : ''}${esc(name[0])}${f ? `<span class="n">🐸${f.length}</span>` : ''}</div><small style="margin-top:6px">${esc(name)}</small></div>`;
+/* ---------- Клан: учасники, ролі, склад рейду ---------- */
+// Весь клан: 9 ботів + ти + ті, хто прийняв інвайт
+function members() {
+  const list = CLAN.m.map(([n, b, f]) => ({ id: n, n, b, f })).concat({ id: 'me', n: meName(), b: Math.max(60, power()), f: myNft() });
+  AGENTS.forEach(a => { if (S.inv[a.id] === 'in') list.push({ id: a.id, n: a.n, b: a.b, f: a.f }); });
+  return list;
 }
-const roster = () => CLAN.m.map(([n, b, f]) => ({ id: n, n, b, f })).concat({ id: 'me', n: meName(), b: Math.max(60, power()), f: myNft() });
+// Рейтинг: більше NFT → вище; при рівності — сильніші жаби, потім сильніший форпост
+const ranked = () => members().slice().sort((a, b) => (b.f.length - a.f.length) || (nftBonus(b.f) - nftBonus(a.f)) || (b.b - a.b));
+// Голова — №1 за NFT, заступники — №2 і №3, решта холдерів — учасники
+function roleOf(id) {
+  const r = ranked().filter(m => m.f);
+  if (r[0] && r[0].id === id) return 'head';
+  if (r.slice(1, 3).some(m => m.id === id)) return 'dep';
+  const m = members().find(x => x.id === id);
+  return m && m.f ? 'mem' : 'guest';
+}
+// У рейд іде 10: ти + 9 найсильніших холдерів клану
+const squad = () => [members().find(m => m.id === 'me')].concat(ranked().filter(m => m.id !== 'me' && m.f).slice(0, 9));
+function ava(m, on, small) {
+  const r = roleOf(m.id);
+  const cls = `ava ${m.f ? 'h' : ''} ${r === 'head' ? 'hdr' : r === 'dep' ? 'dpr' : ''} ${on ? '' : 'off'}`;
+  const inner = `${r === 'head' ? '<i class="cr"></i>' : r === 'dep' ? '<i class="dp"></i>' : ''}${esc(m.n[0])}${m.f ? `<span class="n">🐸${m.f.length}</span>` : ''}`;
+  return small ? `<div class="${cls}">${inner}</div>` : `<div class="mem"><div class="${cls}">${inner}</div><small style="margin-top:6px">${esc(m.n)}</small></div>`;
+}
 
-/* Сила клану в рейді: форпости + бонус NFT, далі множники за повний збір і командира */
+/* Сила клану в рейді: форпости + бонус NFT, далі множники */
 function clanCalc(present) {
-  let raw = 0, nft = 0;
-  roster().forEach(m => { if (present.includes(m.id)) { raw += m.b; nft += m.b * nftBonus(m.f); } });
-  const full = present.length >= 10, cmd = present.includes(CMD);
-  return { raw: Math.round(raw), nft: Math.round(nft), full, cmd, total: Math.round((raw + nft) * (full ? 1.2 : 1) * (cmd ? 1.1 : 1)) };
+  let raw = 0, nft = 0; const sq = squad();
+  sq.forEach(m => { if (present.includes(m.id)) { raw += m.b; nft += m.b * nftBonus(m.f); } });
+  const full = sq.every(m => present.includes(m.id));
+  const head = ranked()[0], hd = present.includes(head.id);
+  const deps = sq.filter(m => roleOf(m.id) === 'dep' && present.includes(m.id)).length;
+  const ar = lvl('arena') > 0;
+  const total = Math.round((raw + nft) * (full ? 1.2 : 1) * (hd ? 1.1 : 1) * (1 + .05 * deps) * (ar ? 1.05 : 1));
+  return { raw: Math.round(raw), nft: Math.round(nft), full, hd, head: head.n, deps, ar, total };
 }
 const chance = (p, e) => Math.min(.9, Math.max(.1, p / (p + e.p)));
 function nextRaid() { const d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (7 - d.getDay()) % 7, 20); if (t <= d) t.setDate(t.getDate() + 7); return t; }
@@ -468,7 +620,7 @@ function raidHTML() {
   <div class="pl">${head}<span class="pill dk">лише холдери 🐸</span><span class="pill dk">10 у клані</span></div></div>`;
   if (!isHolder()) return h + `<div class="card"><h3>Рейди закриті для гостей</h3><p class="sub">Гість може дивитись рейд і вболівати за клан. Атакувати можуть лише власники NFT-жаб.</p><button class="btn" data-act="role" data-r="holder">Демо: увійти як холдер</button></div>` + sortiesHTML();
   if (R) return h + lobbyHTML();
-  const full = clanCalc(roster().map(m => m.id));
+  const full = clanCalc(squad().map(m => m.id));
   h += `<div class="card"><div class="row"><h3>${CLAN.n}</h3><span class="pill g">10 з 10 холдерів</span></div><div class="row"><span class="sub">Сила при повному зборі</span><b>${full.total}</b></div><p class="sub">Демо-рейдів сьогодні: ${S.raids} із 3. У справжній грі рейд один, у неділю.</p></div>`;
   RIVALS.forEach(e => {
     const ch = Math.round(chance(full.total, e) * 100);
@@ -478,15 +630,18 @@ function raidHTML() {
 }
 function lobbyHTML() {
   const e = R.e, c = clanCalc(R.present), n = R.present.length, ch = Math.round(chance(c.total, e) * 100);
+  const lateIn = squad().filter(m => LATE.includes(m.id) && !R.present.includes(m.id)).length;
   return `<div class="card"><div class="row"><h3>Збір клану</h3><span class="pill ${n >= 10 ? 'g' : ''}">${n} з 10</span></div>
-  <div class="roster">${roster().map(m => ava(m.n, m.f, R.present.includes(m.id), m.id === CMD)).join('')}</div>
-  <p class="sub">${n >= 10 ? 'Повний збір! Клан отримує бонус до сили і нагороди.' : !R.pinged && n >= 8 ? 'Двоє ще не прийшли. Нагадай їм через бота «Зірки».' : 'Учасники підтягуються…'}</p>
-  ${n >= 8 && n < 10 && !R.pinged ? '<button class="btn grn" data-act="ping">Нагадати в «Зірці»</button>' : ''}</div>
+  <div class="roster">${squad().map(m => ava(m, R.present.includes(m.id))).join('')}</div>
+  <p class="sub">${n >= 10 ? 'Повний збір! Клан отримує бонус до сили і нагороди.' : lateIn && !R.pinged && n >= 10 - lateIn ? `${lateIn} ще не прийшли. Нагадай через бота «Зірки».` : 'Учасники підтягуються…'}</p>
+  ${lateIn && !R.pinged && n >= 10 - lateIn ? '<button class="btn grn" data-act="ping">Нагадати в «Зірці»</button>' : ''}</div>
   <div class="card"><h3>Сила клану</h3>
   <div class="ln"><span>Форпости учасників</span><b>${c.raw}</b></div>
   <div class="ln"><span>Бонус NFT-жаб (до 5 на гравця)</span><b>+${c.nft}</b></div>
   <div class="ln ${c.full ? '' : 'off'}"><span>Повний збір 10/10</span><b>+20%</b></div>
-  <div class="ln ${c.cmd ? '' : 'off'}"><span>Командир ${CMD} у строю</span><b>+10%</b></div>
+  <div class="ln ${c.hd ? '' : 'off'}"><span>👑 Голова ${esc(c.head)} у строю</span><b>+10%</b></div>
+  <div class="ln ${c.deps ? '' : 'off'}"><span>🔷 Заступники у строю (${c.deps})</span><b>+${c.deps * 5}%</b></div>
+  <div class="ln ${c.ar ? '' : 'off'}"><span>Арена клану на острові</span><b>+5%</b></div>
   <div class="ln"><span><b>Разом</b></span><b>${c.total}</b></div></div>
   <div class="card" style="border-left:4px solid ${e.col}"><div class="row"><h3>Проти: ${e.n}</h3><span class="pill">${e.att} з 10</span></div><div class="row"><span class="sub">Сила ${e.p}</span><b>Шанс ${ch}%</b></div><div class="bar"><i style="width:${ch}%"></i></div>
   <button class="btn" data-act="raid">⚔ В атаку!</button><button class="btn alt" data-act="cancel">Скасувати</button></div>`;
@@ -511,7 +666,7 @@ function raid() {
 function result(m, e, c, win, hadHall) {
   const kFull = c.full ? 1.5 : 1, kHold = 1.5, base = win ? { w: 60, s: 40, f: 30 } : { w: 10, s: 10, f: 5 };
   const r = {}; Object.keys(base).forEach(k => { r[k] = Math.round(base[k] * kFull * kHold); S.res[k] += r[k]; });
-  const tr = win ? 30 + (c.full ? 15 : 0) : 5; S.tr += tr;
+  const st = win && lvl('statue') > 0 ? 5 : 0, tr = win ? 30 + (c.full ? 15 : 0) + st : 5; S.tr += tr;
   const gotHall = !hadHall && hasHall();
   if (win) okBuzz();
   m.innerHTML = `<h2>${win ? 'Замок впав!' : 'Замок вистояв'}</h2>
@@ -519,21 +674,41 @@ function result(m, e, c, win, hadHall) {
   <div class="ln ${c.full ? '' : 'off'}"><span>Повний збір 10/10</span><b>×1,5</b></div>
   <div class="ln"><span>Бонус холдера 🐸</span><b>×1,5</b></div>
   <div class="ln"><span>Ти отримав</span><b>${rewardTxt(r)}</b></div>
-  <div class="ln"><span>Трофеї клану${c.full && win ? ' (з бонусом збору)' : ''}</span><b>+${tr}</b></div></div>
+  <div class="ln"><span>Трофеї клану${c.full && win ? ' (з бонусом збору)' : ''}${st ? ' + статуя' : ''}</span><b>+${tr}</b></div></div>
   ${gotHall ? '<p class="sub" style="color:var(--gold)">Твій клан тепер тримає Ратушу: корона на мапі й +10% виробітку для всіх.</p>' : ''}
   ${!c.full ? '<p class="sub">Повним кланом нагорода була б у півтора раза більша.</p>' : ''}
   <button class="btn" data-act="closeModal">Назад</button>`;
   R = null; save(); renderRes();
 }
 
-/* ---------- Клан і сезон «Облога Ратуші» ---------- */
+/* ---------- Клан, інвайти і сезон «Облога Ратуші» ---------- */
+const canInvite = () => isHolder() && ['head', 'dep'].includes(roleOf('me'));
+const freeSlots = () => CLAN_CAP - members().length - AGENTS.filter(a => S.inv[a.id] === 'pend').length;
+// Відповідь на інвайт (у демо — бот вирішує за кілька секунд)
+function resolveInv(id) {
+  const ag = AGENTS.find(x => x.id === id);
+  if (!ag || S.inv[id] !== 'pend') return;
+  S.inv[id] = ag.ok && members().length < CLAN_CAP ? 'in' : 'no';
+  if (S.inv[id] === 'in') { okBuzz(); note(ag.n + ' вступає в клан! +' + frogs(ag.f.length) + '.'); } else note(ag.n + ' поки відмовляється від інвайту.');
+  save(); if (!down && !document.getElementById('modal')) render();
+}
 function clanHTML() {
-  const ros = roster(), hold = ros.filter(m => m.f).length, nftN = ros.reduce((a, m) => a + m.f.length, 0);
+  const all = ranked(), hold = all.filter(m => m.f).length, nftN = all.reduce((a, m) => a + m.f.length, 0);
   const done = S.gate >= 600;
-  let h = `<div class="card"><div class="row"><h3>${CLAN.n}</h3>${hasHall() ? '<span class="badge">👑 Ратуша</span>' : ''}</div>
-  <p class="sub">Холдерів ${hold} з 10 · NFT-жаб у клані ${nftN} · командир ${CMD}</p>
-  <div class="roster">${ros.map(m => ava(m.n, m.f, true, m.id === CMD)).join('')}</div>
-  ${isHolder() ? '' : `<p class="sub">Ти в клані як гість. Кожні 3 холдери відкривають 1 гостьове місце: зараз їх ${Math.floor(hold / 3)}. Гість будує і виконує завдання, але не йде в рейд.</p>`}</div>`;
+  let h = `<div class="card"><div class="row"><h3>${CLAN.n}</h3>${hasHall() ? '<span class="badge">👑 Ратуша</span>' : `<span class="pill">${members().length} з ${CLAN_CAP}</span>`}</div>
+  <p class="sub">Холдерів ${hold} · NFT-жаб у клані ${nftN} · у рейд іде 10 найсильніших</p>
+  ${all.map(m => { const r = roleOf(m.id); return `<div class="mrow">${ava(m, true, true)}<div class="mi"><b>${esc(m.n)}${m.id === 'me' && userName ? ' (ти)' : ''}</b><small>${m.f ? frogs(m.f.length) + ' · сила ' + pct(nftBonus(m.f)) : 'без NFT'}</small></div><span class="rt r-${r}">${r === 'head' ? '👑 ' : r === 'dep' ? '🔷 ' : ''}${ROLE[r]}</span></div>`; }).join('')}
+  <p class="sub">Голова — найбільше NFT у клані, заступники — наступні двоє. Ролі перераховуються самі, коли хтось купує жабу чи вступає.</p>
+  ${isHolder() ? '' : `<p class="sub">Ти в клані як гість. Гість будує і виконує завдання, але не йде в рейд.</p>`}</div>`;
+  // Вільні холдери і запрошення
+  h += `<div class="card"><div class="row"><h3>Вільні холдери</h3><span class="pill">вільних місць ${Math.max(0, freeSlots())}</span></div>
+  <p class="sub">Гравці з NFT-жабами, які ще не в клані. Інвайт приходить їм повідомленням у бот «Зірки».</p>
+  ${AGENTS.map(a => { const st = S.inv[a.id];
+    const act = st === 'in' ? '<span class="pill g">У клані ✓</span>' : st === 'pend' ? '<span class="pill">Чекаємо…</span>' : st === 'no' ? '<span class="pill">Відмова</span>'
+      : `<button class="btn sm" data-act="inv" data-id="${a.id}" aria-disabled="${!canInvite() || freeSlots() < 1}">Запросити</button>`;
+    return `<div class="mrow">${ava({ id: a.id, n: a.n, f: a.f }, true, true)}<div class="mi"><b>${esc(a.n)}</b><small>${frogs(a.f.length)} · сила ${pct(nftBonus(a.f))}</small></div>${act}</div>`; }).join('')}
+  ${canInvite() ? '' : '<p class="sub" style="color:var(--gold)">Запрошувати можуть голова і заступники.</p>'}
+  <button class="btn alt" data-act="share">Поділитися посиланням на клан</button></div>`;
   h += `<div class="card"><div class="row"><h3>Сезон «Облога Ратуші»</h3><span class="pill">тиждень</span></div><p class="sub">Трофеї дають рейди. Лідер сезону тримає Ратушу: корона на мапі, +10% виробітку всім учасникам, назва клану на головній «Зірки».</p>
   ${leader().map((x, i) => `<div class="ln"><span>${['🥇', '🥈', '🥉', '4.'][i]} ${x.n}${x.me ? ' <span class="pill g">твій</span>' : ''}</span><b>${x.tr} 🏆</b></div>`).join('')}
   <div class="row"><span class="sub">Кінець сезону</span><span class="cd" data-cd>${cdText()}</span></div></div>`;
@@ -546,7 +721,7 @@ const PERKS = [
   ['Рейди кланів щонеділі о 20:00', 1],
   ['Кожна жаба додає силу клану: від +5% до +35%', 1],
   ['Нагороди рейду ×1,5', 1],
-  ['Можна стати командиром клану', 1],
+  ['Можна стати головою чи заступником клану', 1],
   ['Золота рамка і значок 🐸 у всій «Зірці»', 1],
   ['Бонуси в інших міні-іграх: +1 спроба в «Пенальті»', 1],
   ['Золотий прапор на твоєму острові', 1]
@@ -555,7 +730,7 @@ function profHTML() {
   const h = isHolder(), name = meName();
   let s = `<div class="seg" role="group" aria-label="Режим демо"><button data-act="role" data-r="guest" aria-pressed="${!h}">Я гість</button><button data-act="role" data-r="holder" aria-pressed="${h}">Я холдер</button></div>
   <div class="ban ${h ? 'h' : 'gst'}"><div class="ava big ${h ? 'h' : ''}">${esc(name[0])}${h ? `<span class="n">🐸${MY_NFT.length}</span>` : ''}</div>
-  <h2>${esc(name)} ${h ? fg : ''}</h2><p>${h ? frogs(MY_NFT.length) + ' · бонус до сили ' + pct(nftBonus(MY_NFT)) : 'Гість · NFT-жаб поки немає'}</p>${h ? '<span class="role">воїн клану «' + CLAN.n + '»</span>' : ''}</div>`;
+  <h2>${esc(name)} ${h ? fg : ''}</h2><p>${h ? frogs(MY_NFT.length) + ' · бонус до сили ' + pct(nftBonus(MY_NFT)) : 'Гість · NFT-жаб поки немає'}</p>${h ? `<span class="role" style="${roleOf('me') === 'dep' ? 'background:#7b6cf6;color:#fff' : ''}">${roleOf('me') === 'head' ? '👑 ' : roleOf('me') === 'dep' ? '🔷 ' : ''}${ROLE[roleOf('me')]} клану «${CLAN.n}»</span>` : ''}</div>`;
   if (h) s += `<div class="card"><h3>Твої NFT-жаби</h3><div class="nfts">${MY_NFT.split('').map((k, i) => `<div class="nft" style="border-color:${RAR[k].col}">${frog(k)}<b>Жаба #${MY_IDS[i]}</b><span style="color:${RAR[k].col};font-weight:700">${RAR[k].n}</span><span class="sub">${pct(RAR[k].b)} сили</span></div>`).join('')}</div><p class="sub">Рахуються до ${NFT_CAP} жаб на гравця, тож виграє організований клан, а не той, хто скупив найбільше.</p></div>`;
   else s += `<div class="card"><h3>Які бувають жаби</h3><div class="nfts">${'crel'.split('').map(k => `<div class="nft lock">${frog(k)}<span style="color:${RAR[k].col};font-weight:700">${RAR[k].n}</span><span class="sub">${pct(RAR[k].b)} сили</span></div>`).join('')}</div><button class="btn" data-act="buy">Як стати холдером</button></div>`;
   s += `<div class="card"><h3>${h ? 'Твої переваги' : 'Що відкриє NFT-жаба'}</h3>${PERKS.map(([t, hold]) => { const ok = !hold || h; return `<div class="perk ${ok ? '' : 'no'}"><i>${ok ? '✓' : '·'}</i><span>${t}</span></div>`; }).join('')}</div>
@@ -567,7 +742,7 @@ function profHTML() {
 function note(t) { const e = document.getElementById('toast'); e.innerHTML = '<small>Бот Форпосту</small>' + esc(t); e.classList.add('on'); clearTimeout(note.t); note.t = setTimeout(() => e.classList.remove('on'), 3000); }
 const LOGO = `<svg class="logo" viewBox="0 0 24 24"><path d="M12 2l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17l-6 3.3 1.3-6.7-5-4.6 6.8-.8z" fill="#ffc21a" stroke="#c98f00" stroke-width="1"/></svg>`;
 function renderHead() {
-  document.getElementById('hi').innerHTML = `${LOGO}<span class="ttl">Форпост</span><span class="cnt">👥 10</span><span class="sp"></span>${isHolder() ? '<span class="badge">🐸 Холдер</span>' : ''}<span class="star">${LOGO.replace('class="logo"', 'width="16" height="16"')}${S.tr}</span>`;
+  document.getElementById('hi').innerHTML = `${LOGO}<span class="ttl">Форпост</span><span class="cnt">👥 ${members().length}</span><span class="sp"></span>${isHolder() ? '<span class="badge">🐸 Холдер</span>' : ''}<span class="star">${LOGO.replace('class="logo"', 'width="16" height="16"')}${S.tr}</span>`;
 }
 function renderRes() {
   document.getElementById('res').innerHTML = ['f', 'w', 's'].map(k => `<div class="chip"><i class="dot ${k}"></i><div><b>${Math.floor(S.res[k])}</b><small>${RES[k]}</small></div></div>`).join('');
@@ -577,7 +752,7 @@ function renderMain() {
   document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
   // На мапі фон під островом — колір моря, щоб не було чорної смуги
   m.style.background = tab === 'map' ? (night() ? '#0a1730' : '#0f3e66') : '';
-  if (tab === 'map') m.innerHTML = `<div id="stage">${mapSVG()}</div><div class="hint">${sel ? '' : 'Торкнись будівлі. Золоті кружечки можна збирати.'}</div><div id="sheetBox">${sheetHTML()}</div>`;
+  if (tab === 'map') m.innerHTML = `<div id="stage">${mapSVG()}</div>${sel ? '' : `<div class="hint">${islandHint()}</div>`}<div id="sheetBox">${sheetHTML()}</div>`;
   else m.innerHTML = `<div class="page">${tab === 'quests' ? questsHTML() : tab === 'battle' ? raidHTML() : tab === 'clan' ? clanHTML() : profHTML()}</div>`;
   // Кнопка «Назад» Telegram: закриває лобі рейду або картку будівлі
   try { if (tg && tg.BackButton) { (R || sel) ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
@@ -623,7 +798,20 @@ document.addEventListener('click', ev => {
   if (a === 'role') { S.role = t.dataset.r === 'guest' ? 'guest' : 'holder'; R = null; buzz(); note(isHolder() ? 'Режим холдера: 4 жаби, рейди відкриті.' : 'Режим гостя: так гра виглядає без NFT.'); }
   if (a === 'buy') note('У справжній версії тут посилання на колекцію жаб. Сама гра нічого не продає.');
   if (a === 'lobby') { const e = RIVALS.find(x => x.id === t.dataset.id); if (!e || S.raids < 1 || !isHolder()) return; R = { e, present: ['me'], pinged: false }; buzz(); }
-  if (a === 'ping') { if (!R) return; R.pinged = true; note('Бот «Зірки» нагадав: ' + LATE.join(', ') + '. Рейд починається!'); }
+  if (a === 'ping') { if (!R) return; R.pinged = true; note('Бот «Зірки» нагадав: ' + squad().filter(m => LATE.includes(m.id)).map(m => m.n).join(', ') + '. Рейд починається!'); }
+  if (a === 'inv') {
+    const ag = AGENTS.find(x => x.id === t.dataset.id);
+    if (!ag || S.inv[ag.id] || !canInvite() || freeSlots() < 1) return;
+    S.inv[ag.id] = 'pend'; buzz(); note('Інвайт надіслано: ' + ag.n + '. Чекаємо відповіді в боті «Зірки».');
+    setTimeout(() => resolveInv(ag.id), 3000);
+  }
+  if (a === 'share') {
+    // Справжнє посилання на бота: у Telegram відкриває вікно «Поділитися», у браузері копіює
+    const url = 'https://t.me/forpost_clan_bot', txt = 'Вступай у мій клан «' + CLAN.n + '» у Форпості жаб!';
+    try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(txt)); return; } } catch (e) {}
+    try { navigator.clipboard.writeText(url).then(() => note('Посилання на клан скопійовано.'), () => note(url)); } catch (e) { note(url); }
+    return;
+  }
   if (a === 'cancel') R = null;
   if (a === 'raid') return raid();
   save(); render();
@@ -636,7 +824,7 @@ document.addEventListener('pointerup', () => setTimeout(() => { down = false; },
 /* Лобі рейду: учасники підходять по одному; запізнілі — тільки після нагадування */
 setInterval(() => {
   if (!R || document.getElementById('modal')) return;
-  const next = roster().find(m => !R.present.includes(m.id) && (R.pinged || !LATE.includes(m.id)));
+  const next = squad().find(m => !R.present.includes(m.id) && (R.pinged || !LATE.includes(m.id)));
   if (!next) return;
   R.present.push(next.id);
   if (tab === 'battle' && !down) renderMain();
@@ -646,7 +834,7 @@ setInterval(() => {
 let sig = '';
 const signature = () => ORDER.map(id => (bubbleOn(id) ? 1 : 0) + ':' + S.b[id].l + ':' + (S.b[id].up > 0 ? 1 : 0)).join('|') + night();
 setInterval(() => {
-  const changed = catchUp(1);
+  const changed = catchUp(1) | checkIsland();
   const s2 = signature();
   document.querySelectorAll('[data-timer]').forEach(e => { e.textContent = Math.ceil(S.b[e.dataset.timer].up) + ' с'; });
   document.querySelectorAll('[data-cd]').forEach(e => { e.textContent = cdText(); });
@@ -658,6 +846,9 @@ window.addEventListener('pagehide', save);
 
 /* Старт */
 catchUp(away);
+S.isl = Math.max(1, Math.min(S.isl, islandLvl())); checkIsland();
+// Інвайти, на які не встигли відповісти до закриття гри
+Object.keys(S.inv).forEach(id => { if (S.inv[id] === 'pend') setTimeout(() => resolveInv(id), 1500); });
 if (!S.intro) { S.intro = 1; note('Демо: ти холдер із 4 жабами. У «Профілі» можна перемкнутись на гостя.'); }
 else if (away > 20) note('Поки тебе не було ' + away + ' с, ресурси накопичувались. Забери їх.');
 sig = signature();
