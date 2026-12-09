@@ -19,7 +19,7 @@
 html,body{height:100%;margin:0;background:var(--ink);color:var(--bone);font:400 15px/1.45 var(--b);overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.app{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+.app{max-width:480px;height:100%;padding-top:var(--tg-content-safe-area-inset-top,0px);box-sizing:border-box;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
 /* Шапка */
 .top{padding:10px 12px 8px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
 .hi{display:flex;align-items:center;gap:8px}
@@ -31,14 +31,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .chip{background:var(--panel);border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:8px}
 .chip b{font:700 16px var(--b);font-variant-numeric:tabular-nums}
-.chip small{display:block;font-size:11px;color:var(--mute);line-height:1.1}
+.chip small{display:block;font-size:12px;color:var(--mute);line-height:1.1}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .f{background:#8be06a}.w{background:#e0a75f}.s{background:#a9bccd}
 main{flex:1;overflow:auto;position:relative;padding-bottom:84px}
 .page{padding:12px;display:flex;flex-direction:column;gap:12px}
 /* Плаваюча нижня панель, як у «Зірці» */
-nav{position:absolute;left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(5,1fr);background:#1c1c20;border:1px solid var(--line);border-radius:22px;padding:4px;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-nav button{background:none;border:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--mute);border-radius:16px}
+nav{position:absolute;left:10px;right:10px;bottom:calc(10px + var(--tg-safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(5,1fr);background:#1c1c20;border:1px solid var(--line);border-radius:22px;padding:4px;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+nav button{background:none;border:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);border-radius:16px}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-selected=true]{color:var(--gold);background:rgba(255,194,26,.08)}
 /* Картки й кнопки */
@@ -62,6 +62,17 @@ nav button[aria-selected=true]{color:var(--gold);background:rgba(255,194,26,.08)
 #stage svg{display:block;width:100%;height:auto;touch-action:manipulation}
 .hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:94%;width:max-content;text-align:center;font-size:12px;font-weight:600;color:#fff;pointer-events:none;background:rgba(10,10,12,.62);border-radius:99px;padding:5px 12px}
 .hint b{color:var(--gold)}
+/* Чат і хроніка клану */
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:48vh;min-height:140px;overflow-y:auto;padding:4px 2px}
+.msg{max-width:84%;background:var(--panel2);border-radius:12px 12px 12px 4px;padding:6px 10px;font-size:14px;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--gold);color:#241a00;border-radius:12px 12px 4px 12px}
+.msg small{display:block;font-size:11px;opacity:.7}
+.cin{display:flex;gap:6px;margin-top:8px}
+.cin input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;color:inherit;font-size:16px}
+.emo{display:flex;gap:6px;margin-top:8px}.emo button{border:0;background:var(--panel2);border-radius:8px;padding:6px 10px;font-size:18px}
+.cerr{color:var(--bad);font-size:12px;min-height:16px;margin-top:4px}
+.lg{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.lg:last-child{border:0}.lg small{color:var(--mute);display:block;font-size:12px}
 /* Ролі в клані */
 .ava .dp{position:absolute;top:-7px;left:50%;width:12px;height:12px;margin-left:-6px;background:linear-gradient(135deg,#d4ceff,#7b6cf6);transform:rotate(45deg);border:2px solid #fff;border-radius:2px}
 .ava.dpr,.ava.h.dpr{border-color:#9d90ff;box-shadow:0 0 0 3px rgba(123,108,246,.22),0 0 14px rgba(123,108,246,.35)}
@@ -72,7 +83,7 @@ nav button[aria-selected=true]{color:var(--gold);background:rgba(255,194,26,.08)
 .mi{flex:1;min-width:0;display:flex;flex-direction:column}
 .mi b{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mi small{font-size:12px;color:var(--mute)}
-.rt{font:700 11px var(--b);border-radius:99px;padding:3px 9px;white-space:nowrap}
+.rt{font:700 12px var(--b);border-radius:99px;padding:3px 9px;white-space:nowrap}
 .rt.r-head{background:var(--gold);color:#241a00}
 .rt.r-dep{background:var(--vio);color:#fff}
 .rt.r-mem{background:var(--panel2);color:var(--bone)}
@@ -106,7 +117,7 @@ nav button[aria-selected=true]{color:var(--gold);background:rgba(255,194,26,.08)
 .role{display:inline-block;font:700 11px var(--b);border-radius:99px;padding:3px 10px;background:#1f8f4a;color:#d9ffe6}
 .roster{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 4px;justify-items:center}
 .mem{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-width:0}
-.mem small{font-size:10px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem small{font-size:11px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:radial-gradient(circle at 35% 30%,#3a3a44,#24242a);border:2px solid #44444e;position:relative;transition:.3s}
 .ava.h{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,194,26,.16),0 0 14px rgba(255,194,26,.25)}
 .ava .n{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font:800 9px var(--b);background:#111;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:0 5px;white-space:nowrap}
@@ -153,6 +164,14 @@ nav button[aria-selected=true]{color:var(--gold);background:rgba(255,194,26,.08)
 .fl{animation:fly 2.2s ease-in-out infinite}
 .shot{animation:shot .7s ease-in infinite}
 .tw{animation:tw 2.4s ease-in-out infinite}
+.lily{animation:bob 3s ease-in-out infinite}
+.modal.visit{justify-content:flex-start;overflow-y:auto;gap:10px}
+.vmap{width:100%;border-radius:16px;overflow:hidden;background:#0f3e66;pointer-events:none}.vmap svg{display:block;width:100%;height:auto;max-height:46vh}
+.emo button[disabled]{opacity:.45}.emo button[aria-pressed=true]{opacity:1;outline:2px solid var(--gold)}
+.tourcap{position:absolute;left:10px;right:10px;top:calc(8px + var(--tg-content-safe-area-inset-top,0px));z-index:9;background:#111;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.tourcap span{flex:1}.tourcap button{border:0;background:var(--gold);color:#241a00;border-radius:10px;padding:6px 10px;font-weight:700}
+.vbtn{border:0;background:var(--panel2);border-radius:10px;width:34px;height:34px;font-size:16px;flex:none}
+.snd{border:0;background:var(--panel2);border-radius:99px;width:34px;height:34px;font-size:16px;display:grid;place-items:center}
 .wv{stroke-dasharray:10 10;animation:wave 3s linear infinite}
 .cl{animation:cloud 38s linear infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -179,8 +198,35 @@ nav button[aria-selected=true]{color:var(--gold);background:rgba(255,194,26,.08)
 'use strict';
 /* ---------- Telegram ---------- */
 const tg = window.Telegram && window.Telegram.WebApp;
-try { if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#141416'); tg.setBackgroundColor && tg.setBackgroundColor('#141416'); } } catch (e) {}
-const buzz = () => { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
+try { if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes && tg.isVersionAtLeast && tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes(); tg.setHeaderColor && tg.setHeaderColor('#141416'); tg.setBackgroundColor && tg.setBackgroundColor('#141416'); } } catch (e) {}
+/* ---------- Звук: усе синтезується в Web Audio, без аудіофайлів ---------- */
+let AC = null;
+// Браузер дозволяє звук лише після першого дотику, тому контекст створюємо тут
+document.addEventListener('pointerdown', () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }, true);
+// Одна нота: частота, тривалість, форма хвилі, гучність, плавний перехід частоти, затримка
+function tone(f, d, type = 'sine', v = .12, f2 = 0, at = 0) {
+  if (!AC || (typeof S === 'object' && S && S.snd === 0)) return;
+  const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .05);
+}
+const arp = (fs, step, d, type, v) => fs.forEach((f, i) => tone(f, d, type, v, 0, i * step));
+const SND = {
+  tap: () => tone(620, .05, 'triangle', .06),
+  collect: () => { tone(660, .08, 'sine', .12); tone(990, .1, 'sine', .1, 0, .06); },
+  gold: () => arp([784, 988, 1175, 1568], .07, .14, 'triangle', .1),
+  build: () => { tone(160, .09, 'square', .07); tone(200, .09, 'square', .07, 0, .13); },
+  done: () => arp([523, 659, 784], .09, .18, 'triangle', .1),
+  island: () => { arp([523, 659, 784, 1047, 1319], .1, .3, 'triangle', .1); tone(2093, .6, 'sine', .03, 0, .5); },
+  horn: () => { tone(220, .7, 'sawtooth', .07, 330); tone(110, .7, 'sawtooth', .04, 165); },
+  win: () => arp([523, 659, 784, 1047, 784, 1047], .12, .22, 'square', .06),
+  lose: () => arp([392, 330, 262], .18, .3, 'triangle', .1),
+  note: () => { tone(880, .08, 'sine', .08); tone(1175, .12, 'sine', .07, 0, .08); },
+  croak: () => { tone(140, .12, 'square', .07, 90); tone(150, .14, 'square', .07, 95, .17); }
+};
+const snd = k => { try { SND[k] && SND[k](); } catch (e) {} };
+const buzz = () => { snd('tap'); try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
 const okBuzz = () => { try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} };
 const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
 // Ім'я з Telegram обрізаємо і далі завжди екрануємо (захист від вставки HTML)
@@ -218,9 +264,9 @@ const RAR = {
 const NFT_CAP = 5; // рахуємо не більше 5 жаб на гравця (anti pay-to-win)
 const nftBonus = s => s.split('').map(k => RAR[k].b).sort((a, b) => b - a).slice(0, NFT_CAP).reduce((a, b) => a + b, 0);
 const MY_NFT = 'lerc', MY_IDS = [1042, 2210, 3377, 4891];
-const CLAN = { n: 'Болотяні Вартові', m: [['Мирон', 190, 'lleerrc'], ['Оля', 160, 'err'], ['Богдан', 150, 'rrc'], ['Інна', 140, 'ec'], ['Тарас', 130, 'rc'], ['Софія', 120, 'cc'], ['Назар', 110, 'r'], ['Олег', 100, 'c'], ['Віка', 95, 'c']] };
+const CLAN = { n: 'Болотяні Вартові', m: [['Мирон', 190, 'lleerrc'], ['Оля', 160, 'err'], ['Богдан', 150, 'rrc'], ['Інна', 140, 'ec'], ['Тарас', 130, 'rc'], ['Софія', 120, 'cc'], ['Назар', 110, 'r'], ['Олег', 100, 'c'], ['Віка', 95, 'c'], ['Роман', 90, 'c'], ['Юля', 85, 'c'], ['Степан', 80, 'c'], ['Ірина', 75, ''], ['Максим', 70, ''], ['Даша', 65, ''], ['Петро', 60, '']] };
 const LATE = ['Олег', 'Віка']; // прийдуть лише після нагадування від бота
-const CLAN_CAP = 12;           // місць у клані; у рейд іде 10
+const CLAN_CAP = 30;           // місць у клані; у рейд іде 10 найсильніших, решта — лава
 // Вільні холдери: мають NFT, але ще без клану. ok = чи приймуть інвайт (демо)
 const AGENTS = [
   { id: 'a1', n: 'Артем', b: 170, f: 'elr', ok: 1 },
@@ -236,14 +282,17 @@ const RIVALS = [
 ];
 
 /* ---------- Збереження: окремо для кожного Telegram-акаунта + перевірка даних ---------- */
-const KEY = 'forpost-v3:' + (tgUser && Number.isFinite(+tgUser.id) ? +tgUser.id : 'local');
+const KEY = 'forpost-v5:' + (tgUser && Number.isFinite(+tgUser.id) ? +tgUser.id : 'local');
 const today = () => new Date().toISOString().slice(0, 10);
 const fresh = () => ({
-  t: Date.now(), day: today(), att: 3, res: { f: 80, w: 80, s: 60 },
+  t: Date.now(), day: today(), att: 3, res: { f: 200, w: 600, s: 400 }, spd: 1, snd: 1, zb: 0, xf: '', arch: 0, hd: '', help: [], rx: {},
+  pk: Array.from({ length: 7 }, () => ({ c: 3, g: 1 })),
   b: Object.fromEntries(ORDER.map(id => [id, { l: ['hall', 'farm', 'reeds'].includes(id) ? 1 : 0, up: 0 }])),
   pend: { farm: 0, reeds: 0, quarry: 0 },
   q: [0, 0, 0, 0], bonus: false, gate: 120, me: 0,
-  role: 'holder', tr: 120, raids: 3, intro: 0, isl: 1, inv: {}
+  role: 'holder', tr: 120, raids: 3, intro: 0, isl: 1, inv: {},
+  chat: [{ n: 'Мирон', t: 'Всім привіт! У неділю о 20:00 рейд 🐸', ts: Date.now() - 7200000 }, { n: 'Оля', t: 'Я буду, веду Інну теж', ts: Date.now() - 6900000 }],
+  log: [{ k: '🐸', t: 'Мирон очолив клан', ts: Date.now() - 172800000 }, { k: '🤝', t: 'Тарас вступив у клан', ts: Date.now() - 86400000 }, { k: '🏆', t: 'Клан виграв рейд проти «Ряски»', ts: Date.now() - 43200000 }]
 });
 // Будь-які зіпсовані чи підроблені значення в сховищі замінюємо безпечними
 function sanitize(o) {
@@ -251,7 +300,7 @@ function sanitize(o) {
   if (!o || typeof o !== 'object') return f;
   const num = (v, d, lo, hi) => Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d;
   ['f', 'w', 's'].forEach(k => { f.res[k] = num(o.res && o.res[k], f.res[k], 0, 1e7); });
-  ORDER.forEach(id => { const b = o.b && o.b[id]; if (b) { f.b[id].l = Math.round(num(b.l, f.b[id].l, 0, 5)); f.b[id].up = num(b.up, 0, 0, 600); } });
+  ORDER.forEach(id => { const b = o.b && o.b[id]; if (b) { f.b[id].l = Math.round(num(b.l, f.b[id].l, 0, 20)); f.b[id].up = num(b.up, 0, 0, 7200); } });
   Object.keys(f.pend).forEach(k => { f.pend[k] = num(o.pend && o.pend[k], 0, 0, 1e4); });
   f.q = [0, 1, 2, 3].map(i => (o.q && o.q[i]) ? 1 : 0);
   f.bonus = !!o.bonus; f.gate = num(o.gate, 120, 0, 600); f.me = num(o.me, 0, 0, 1e6);
@@ -260,42 +309,103 @@ function sanitize(o) {
   f.isl = Math.round(num(o.isl, 1, 1, 3));
   // Інвайти: лише відомі гравці й лише дозволені стани
   AGENTS.forEach(a => { const v = o.inv && o.inv[a.id]; if (['pend', 'in', 'no'].includes(v)) f.inv[a.id] = v; });
+  // Чат і хроніка: лише текст обмеженої довжини (виводиться тільки через esc())
+  const list = (a, keep) => Array.isArray(a) ? a.slice(-40).filter(x => x && typeof x === 'object').map(keep) : null;
+  const ch = list(o.chat, x => ({ n: String(x.n || '').slice(0, 24), t: String(x.t || '').slice(0, 200), ts: num(x.ts, 0, 0, Date.now() + 1e5) }));
+  if (ch) f.chat = ch;
+  const lg = list(o.log, x => ({ k: String(x.k || '•').slice(0, 4), t: String(x.t || '').slice(0, 120), ts: num(x.ts, 0, 0, Date.now() + 1e5) }));
+  if (lg) f.log = lg;
+  f.xf = typeof o.xf === 'string' && /^[crel]{0,4}$/.test(o.xf) ? o.xf : ''; f.arch = o.arch ? 1 : 0;
+  // Допомога й реакції — раз на день кожному, тому зберігаємо з датою
+  if (o.hd === today()) { f.hd = o.hd; f.help = Array.isArray(o.help) ? o.help.filter(x => typeof x === 'string').slice(0, 40).map(x => x.slice(0, 24)) : []; if (o.rx && typeof o.rx === 'object') Object.keys(o.rx).slice(0, 40).forEach(k => { if (['👍', '🔥', '🐸', '💪', '😍'].includes(o.rx[k])) f.rx[String(k).slice(0, 24)] = o.rx[k]; }); }
+  f.spd = [1, 10, 100].includes(o.spd) ? o.spd : 1; f.snd = o.snd === 0 ? 0 : 1; f.zb = o.zb ? 1 : 0;
+  if (Array.isArray(o.pk)) f.pk = f.pk.map((d, i) => { const x = o.pk[i] || {}; return { c: num(x.c, 0, 0, 100), g: [1, 3, 5, 7].includes(x.g) ? x.g : 1 }; });
   f.intro = o.intro ? 1 : 0; f.t = num(o.t, Date.now(), 0, Date.now());
   f.day = typeof o.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.day) ? o.day : today();
   return f;
 }
 let S;
-try { S = sanitize(JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('forpost-v2') || 'null')); } catch (e) { S = fresh(); }
-const save = () => { try { S.t = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+try { S = sanitize(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { S = fresh(); }
+let TOUR = null; // поки йде авто-тур, справжній прогрес не зберігаємо
+const save = () => { if (TOUR) return; try { S.t = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const isHolder = () => S.role === 'holder';
-const myNft = () => isHolder() ? MY_NFT : '';
+const myNft = () => isHolder() ? MY_NFT + S.xf : '';
 const leader = () => [{ n: CLAN.n, tr: S.tr, me: 1 }].concat(RIVALS).sort((a, b) => b.tr - a.tr);
 const hasHall = () => leader()[0].me === 1;
 const lvl = id => S.b[id].l;
-const cap = () => 60 + 40 * lvl('pond');
-const rate = id => (1 + lvl(id)) * (hasHall() ? 1.1 : 1); // Ратуша дає +10% виробітку
+const MAXL = 20;                                  // рівнів у кожної будівлі
+const SPD = () => S.spd || 1;                      // швидкість демо ×1 / ×10 / ×100
+const stg = L => L < 1 ? 0 : Math.min(5, 1 + Math.floor(L / 4)); // вигляд змінюється щаблями кожні 4 рівні
+// Склад: 2 год виробітку + 18 хв за кожен рівень ставка
+const cap = (id = 'reeds') => Math.round(rate(id) * 3600 * (2 + 0.3 * lvl('pond')));
+const rate = id => 2 * lvl(id) / 60 * (hasHall() ? 1.1 : 1); // 2 одиниці на хвилину за рівень; Ратуша +10%
 const power = () => ORDER.reduce((p, id) => p + B[id].pw * lvl(id), 0);
 /* Рівень острова: всі доступні будівлі на рівні k+1 → острів росте до k+1 (максимум 3 у демо) */
 function islandLvl() {
   let k = 1;
-  while (k < 3) { const list = ORDER.filter(id => B[id].isl <= k); if (list.every(id => lvl(id) >= k + 1)) k++; else break; }
+  while (k < 3) { const list = ORDER.filter(id => B[id].isl <= k); if (list.every(id => lvl(id) >= 4 * k)) k++; else break; }
   return k;
 }
 const avail = id => B[id].isl <= islandLvl();
-const canUp = id => avail(id) && (id === 'hall' ? lvl('hall') < 5 : lvl(id) < lvl('hall'));
+const building = () => ORDER.filter(id => S.b[id].up > 0).length;
+const SLOTS = 2;                                   // будівельників
+// Кувшинка L→L+1: потрібна ще одна будівля щонайменше на рівні L−2
+const hallReq = () => { const L = lvl('hall'); return L < 3 || ORDER.some(id => id !== 'hall' && lvl(id) >= L - 2); };
+const canUp = id => avail(id) && (id === 'hall' ? lvl('hall') < MAXL && hallReq() : lvl(id) < lvl('hall'));
 const maxAtt = () => 3 + (lvl('pier') > 0 ? 1 : 0); // пристань дає +1 вилазку
-function cost(id) { const L = lvl(id), m = id === 'hall' ? 2 : 1; return { w: 20 * (L + 1) * m, s: 10 * (L + 1) * m }; }
-const upTime = id => 6 + 5 * (lvl(id) + 1);
+// Ціна росте ×1,28 за рівень; кувшинка вдвічі дорожча, виробничі будівлі на 20% дешевші
+function cost(id) { const L = lvl(id), m = id === 'hall' ? 2 : ['farm', 'reeds', 'quarry'].includes(id) ? 0.8 : 1, g = Math.pow(1.28, L); return { w: Math.round(110 * g * m), s: Math.round(55 * g * m) }; }
+// Час: 30 с, 50 с, 1 хв, 1,5, 2, 3, 5 хв, далі ×1,21 до 1 год на 20 рівні; кувшинка вдвічі довша (до 2 год)
+const T7 = [30, 50, 60, 90, 120, 180, 300];
+const upTime = id => { const n = lvl(id) + 1, t = n <= 7 ? T7[n - 1] : 300 * Math.pow(1.2106, n - 7); return Math.round(id === 'hall' ? Math.min(7200, t * 2) : Math.min(3600, t)); };
+// Формат часу: 45 с, 3 хв 20 с, 1 год 05 хв
+function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return h ? h + ' год ' + String(m).padStart(2, '0') + ' хв' : m ? m + ' хв ' + String(x).padStart(2, '0') + ' с' : x + ' с'; }
+const left = id => S.b[id].up / SPD();             // реальних секунд до кінця
 const can = c => Object.keys(c).every(k => S.res[k] >= c[k]);
 
 /* Дозбираємо ресурси й будівництво за час, поки гравця не було */
+/* ---------- Стопки бонусів на кувшинках ---------- */
+// 5 точок навколо острова (7 після першого розширення). Кожна дає свій ресурс
+const PK = [[215, 'f'], [325, 'w'], [145, 's'], [35, 'w'], [95, 'f'], [255, 's'], [0, 'f']];
+const PK_EVERY = 15;                                      // +1 предмет кожні 15 с
+const pkN = () => islandLvl() >= 2 ? 7 : 5;
+const pkCap = () => Math.min(100, 10 + 5 * lvl('hall'));  // ліміт стопки росте з кувшинкою
+const pkPos = i => { const sc = ISL[islandLvl()].s, a = PK[i][0] * Math.PI / 180; return [188 + Math.cos(a) * (134 * sc + 40), 232 + Math.sin(a) * (124 * sc + 36)]; };
+function pkTick(sec) {
+  for (let i = 0; i < pkN(); i++) {
+    const p = S.pk[i], was = p.c;
+    p.c = Math.min(pkCap(), p.c + sec / PK_EVERY);
+    if (was < 1 && p.c >= 1) p.g = Math.random() < .08 ? [3, 5, 7][Math.floor(Math.random() * 3)] : 1; // рідко — золота стопка
+    // Жаба-збирач (Кувшинка 5+): забирає стопку, щойно вона заповнилась
+    if (S.zb && p.c >= pkCap()) pkTake(i, true);
+  }
+}
+function pkTake(i, auto) {
+  const p = S.pk[i], n = Math.floor(p.c); if (!p || n < 1) return 0;
+  const k = PK[i][1], v = n * p.g; S.res[k] += v; p.c -= n; const g = p.g; p.g = 1;
+  if (!auto) { snd(g > 1 ? 'gold' : 'collect'); try { tg.HapticFeedback.impactOccurred(g > 1 ? 'medium' : 'light'); } catch (e) {} note((g > 1 ? 'Золота стопка ×' + g + '! ' : '') + '+' + v + ' ' + RES[k].toLowerCase() + '.'); }
+  return v;
+}
+// Малюємо кувшинку з іконкою ресурсу і кількістю
+function pkSVG() {
+  let s = '';
+  for (let i = 0; i < pkN(); i++) {
+    const [x, y] = pkPos(i), p = S.pk[i], n = Math.floor(p.c), k = PK[i][1], gold = p.g > 1 && n > 0;
+    const col = { f: '#8be37a', w: '#e9a25a', s: '#b9c3cf' }[k];
+    s += `<g data-act="pk" data-i="${i}" style="cursor:pointer"><g class="lily" style="animation-delay:${i * .5}s"><ellipse cx="${x}" cy="${y + 3}" rx="17" ry="7" fill="#000" opacity=".18"/><path d="M${x} ${y}m-16 0a16 7 0 1 0 32 0a16 7 0 0 0 -13 -6.5L${x} ${y}Z" fill="#2f9a4a" stroke="#1d6b31" stroke-width="1"/>`;
+    if (n > 0) s += `<circle cx="${x}" cy="${y - 9}" r="${gold ? 11 : 9}" fill="${gold ? '#ffc21a' : col}" stroke="${gold ? '#fff6c0' : '#111'}" stroke-width="${gold ? 2.5 : 1.5}"/>${gold ? `<text x="${x}" y="${y - 5.5}" text-anchor="middle" font-size="10" font-weight="900" fill="#241a00">×${p.g}</text>` : ''}<rect x="${x - 13}" y="${y + 6}" width="26" height="13" rx="6.5" fill="#111"/><text data-pk="${i}" x="${x}" y="${y + 16}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${n >= pkCap() ? '#ffc21a' : '#fff'}">${n}</text>`;
+    s += `</g><circle cx="${x}" cy="${y - 4}" r="22" fill="transparent"/></g>`;
+  }
+  return s;
+}
+function addLog(k, t) { S.log.push({ k, t, ts: Date.now() }); if (S.log.length > 40) S.log.shift(); }
 function catchUp(sec) {
-  let changed = false;
-  ['farm', 'reeds', 'quarry'].forEach(id => { if (lvl(id) > 0) S.pend[id] = Math.min(cap(), S.pend[id] + rate(id) * sec); });
+  let changed = false; pkTick(sec);
+  ['farm', 'reeds', 'quarry'].forEach(id => { if (lvl(id) > 0) S.pend[id] = Math.min(cap(id), S.pend[id] + rate(id) * sec); });
   ORDER.forEach(id => {
     const b = S.b[id];
-    if (b.up > 0) { b.up -= sec; if (b.up <= 0) { b.up = 0; b.l = Math.min(5, b.l + 1); changed = true; note(B[id].n + ': рівень ' + b.l + ' готовий. Будівля змінила вигляд!'); if (id === 'pier' && b.l === 1) S.att = Math.min(maxAtt(), S.att + 1); } }
+    if (b.up > 0) { b.up -= sec; if (b.up <= 0) { b.up = 0; b.l = Math.min(MAXL, b.l + 1); changed = true; note(B[id].n + ': рівень ' + b.l + ' готовий. Будівля змінила вигляд!'); snd('done'); addLog('🔨', meName() + ': ' + B[id].n + ' → рівень ' + b.l); if (id === 'pier' && b.l === 1) S.att = Math.min(maxAtt(), S.att + 1); } }
   });
   return changed;
 }
@@ -303,14 +413,14 @@ function catchUp(sec) {
 function checkIsland() {
   const k = islandLvl();
   if (k > S.isl) {
-    S.isl = k; okBuzz();
+    S.isl = k; okBuzz(); snd('island'); addLog('🏝️', 'Острів виріс до рівня ' + k);
     note('Острів виріс до рівня ' + k + '! Нові місця: ' + ORDER.filter(id => B[id].isl === k).map(id => B[id].n).join(', ') + '.');
     return true;
   }
   return false;
 }
 if (S.day !== today()) { S.day = today(); S.att = maxAtt(); S.raids = 3; S.q = [0, 0, 0, 0]; S.bonus = false; }
-const away = Math.min(3600, Math.max(0, Math.round((Date.now() - S.t) / 1000)));
+const away = Math.min(3 * 86400, Math.max(0, Math.round((Date.now() - S.t) / 1000))); // таймери йдуть і офлайн
 
 /* ---------- Малювання будівель (SVG) ---------- */
 const g = (x, y, inner) => `<g transform="translate(${x} ${y})" filter="url(#sh)">${inner}</g>`;
@@ -435,6 +545,7 @@ const tree = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" f
 
 let sel = null, tab = 'map';
 function bubbleOn(id) { return lvl(id) > 0 && S.pend[id] >= 10; }
+let VIEW = null; // чужий острів у режимі перегляду
 function mapSVG() {
   const nt = night(), k = islandLvl(), sc = ISL[k].s, z = ISL[k].z;
   // Камера: що більший острів, то ширший огляд (viewBox), центр на кувшинці
@@ -462,17 +573,17 @@ function mapSVG() {
   ${[[150, 150, '#ffe066'], [230, 330, '#ff9ec0'], [120, 320, '#fff'], [300, 210, '#ffe066'], [92, 210, '#ff9ec0'], [216, 130, '#fff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2" fill="${c}"/>`).join('')}
   ${tree(150, 128, .9)}${tree(306, 210, .85)}${tree(78, 312, .9)}${tree(240, 344, .8)}${tree(212, 124, .7)}
   ${k >= 2 ? tree(40, 236, .9) + tree(338, 200, .8) + tree(250, 396, .75) : ''}${k >= 3 ? tree(26, 300, .85) + tree(326, 140, .8) + tree(140, 62, .75) + tree(200, 420, .7) : ''}
-  ${drawFence(lvl('fence'), sc)}`;
+  ${drawFence(stg(lvl('fence')), sc)}${VIEW ? '' : pkSVG() + archSVG(vx, vy + vh)}`;
   ORDER.filter(id => id !== 'fence' && avail(id)).sort((a, b) => B[a].y - B[b].y).forEach(id => {
     const b = B[id], L = lvl(id), up = S.b[id].up > 0, fresh = B[id].isl === k && k > 1 && L === 0;
     if (L === 0 && !up) {
       s += `<g data-b="${id}" style="cursor:pointer"><ellipse cx="${b.x}" cy="${b.y}" rx="30" ry="12" fill="${fresh ? 'rgba(255,194,26,.25)' : 'rgba(255,255,255,.14)'}" stroke="${fresh ? '#ffc21a' : '#fff'}" stroke-opacity=".9" stroke-dasharray="4 3"/><text x="${b.x}" y="${b.y + 5}" text-anchor="middle" font-size="16" font-weight="700" fill="${fresh ? '#ffc21a' : '#fff'}">+</text><rect x="${b.x - ((fresh ? 6 : 0) + b.n.length) * 2.6 - 8}" y="${b.y + 16}" width="${((fresh ? 6 : 0) + b.n.length) * 5.2 + 16}" height="15" rx="7.5" fill="rgba(10,10,12,.65)"/><text x="${b.x}" y="${b.y + 27}" text-anchor="middle" font-size="9" fill="${fresh ? '#ffc21a' : '#fff'}">${fresh ? 'Нове: ' : ''}${b.n}</text><circle data-b="${id}" cx="${b.x}" cy="${b.y - 10}" r="34" fill="transparent"/></g>`;
     } else {
-      s += `<g data-b="${id}" style="cursor:pointer" opacity="${up && L === 0 ? .55 : 1}">${g(b.x, b.y, DRAW[id](Math.max(L, 1)))}`;
+      s += `<g data-b="${id}" style="cursor:pointer" opacity="${up && L === 0 ? .55 : 1}">${g(b.x, b.y, DRAW[id](Math.max(stg(L), 1)))}`;
       // Максимальний рівень: золоті іскри навколо
-      if (L >= 5) s += [[-30, -40], [28, -56], [-20, -70], [34, -20]].map(([dx, dy], i) => `<path class="tw" style="animation-delay:${i * .4}s" d="M${b.x + dx} ${b.y + dy - 4}l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2Z" fill="#ffe27a"/>`).join('');
+      if (L >= MAXL) s += [[-30, -40], [28, -56], [-20, -70], [34, -20]].map(([dx, dy], i) => `<path class="tw" style="animation-delay:${i * .4}s" d="M${b.x + dx} ${b.y + dy - 4}l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2Z" fill="#ffe27a"/>`).join('');
       if (L > 0) s += `<circle cx="${b.x + 26}" cy="${b.y - 4}" r="8.5" fill="#111" stroke="#ffc21a" stroke-width="1.5"/><text x="${b.x + 26}" y="${b.y - 1}" text-anchor="middle" font-size="9" font-weight="800" fill="#ffc21a">${L}</text>`;
-      if (up) s += `<rect x="${b.x - 26}" y="${b.y - 30}" width="52" height="16" rx="8" fill="#111" stroke="#2fbf5f"/><text data-timer="${id}" x="${b.x}" y="${b.y - 19}" text-anchor="middle" font-size="9" font-weight="700" fill="#7be38f">${Math.ceil(S.b[id].up)} с</text>`;
+      if (up) s += `<rect x="${b.x - 32}" y="${b.y - 30}" width="64" height="16" rx="8" fill="#111" stroke="#2fbf5f"/><text data-timer="${id}" x="${b.x}" y="${b.y - 19}" text-anchor="middle" font-size="9" font-weight="700" fill="#7be38f">${fmt(left(id))}</text>`;
       s += `<circle data-b="${id}" cx="${b.x}" cy="${b.y - 20}" r="36" fill="transparent"/></g>`;
     }
     if (sel === id) s += `<ellipse cx="${b.x}" cy="${b.y + 3}" rx="44" ry="16" fill="none" stroke="#ffc21a" stroke-width="2.5" stroke-dasharray="5 4"/>`;
@@ -489,28 +600,30 @@ function mapSVG() {
   s += `<path data-b="fence" d="M${188 - rx} 232A${rx} ${ry} 0 0 1 188 ${232 - ry}M${188 + rx} 232A${rx} ${ry} 0 0 1 188 ${232 + ry}" fill="none" stroke="transparent" stroke-width="26" style="cursor:pointer"/>`;
   const fx = 188 - rx;
   if (lvl('fence') === 0 && S.b.fence.up <= 0) s += `<g data-b="fence" style="cursor:pointer"><rect x="${fx - 29}" y="222" width="58" height="20" rx="10" fill="rgba(10,10,12,.7)" stroke="#fff" stroke-dasharray="3 3" data-b="fence"/><text x="${fx}" y="236" text-anchor="middle" font-size="10" fill="#fff" data-b="fence">+ паркан</text></g>`;
-  if (S.b.fence.up > 0) s += `<rect x="${fx - 29}" y="222" width="58" height="20" rx="10" fill="#111" stroke="#2fbf5f"/><text data-timer="fence" x="${fx}" y="236" text-anchor="middle" font-size="10" fill="#7be38f">${Math.ceil(S.b.fence.up)} с</text>`;
+  if (S.b.fence.up > 0) s += `<rect x="${fx - 29}" y="222" width="58" height="20" rx="10" fill="#111" stroke="#2fbf5f"/><text data-timer="fence" x="${fx}" y="236" text-anchor="middle" font-size="10" fill="#7be38f">${fmt(left('fence'))}</text>`;
   return s + '</svg>';
 }
 // Плашка зверху мапи: рівень острова і що треба для наступного
 function islandHint() {
   const k = islandLvl();
   if (k >= 3) return `Острів <b>рів. 3</b> · максимум у демо`;
-  const list = ORDER.filter(id => B[id].isl <= k), ok = list.filter(id => lvl(id) >= k + 1).length;
-  return `Острів <b>рів. ${k}</b> · до розширення: усі будівлі на ${k + 1} рів. (${ok}/${list.length})`;
+  const list = ORDER.filter(id => B[id].isl <= k), ok = list.filter(id => lvl(id) >= 4 * k).length;
+  return `Острів <b>рів. ${k}</b> · до розширення: усі будівлі на ${4 * k} рів. (${ok}/${list.length})`;
 }
 const costHTML = c => `<div class="costs">${Object.keys(c).map(k => `<span class="cost ${S.res[k] >= c[k] ? '' : 'no'}"><i class="dot ${k}"></i>${c[k]} ${RES[k].toLowerCase()}</span>`).join('')}</div>`;
 function sheetHTML() {
   if (!sel) return '';
   const b = B[sel], L = lvl(sel), up = S.b[sel].up > 0, c = cost(sel);
   let body = `<p class="sub">${b.d}</p>`;
-  if (b.k && L > 0) body += `<p class="sub">Дає ${+rate(sel).toFixed(1)} ${RES[b.k].toLowerCase()} за секунду${hasHall() ? ' (з бонусом Ратуші)' : ''}. Накопичено ${Math.floor(S.pend[sel])} із ${cap()}.</p>`;
-  if (sel === 'pond' && L > 0) body += `<p class="sub">Ліміт складу зараз ${cap()}.</p>`;
+  if (b.k && L > 0) body += `<p class="sub">Дає ${+(rate(sel) * 60).toFixed(1)} ${RES[b.k].toLowerCase()} за хвилину${hasHall() ? ' (з бонусом Ратуші)' : ''}. Накопичено ${Math.floor(S.pend[sel])} із ${cap(sel)}.</p>`;
+  if (sel === 'hall') body += `<div class="row"><span class="sub">🐸 Жаба-збирач ${L >= 5 ? '' : '(з 5 рівня)'}: сама забирає повні стопки на кувшинках</span>${L >= 5 ? `<button class="btn sm" data-act="zb">${S.zb ? 'Вимкнути' : 'Увімкнути'}</button>` : ''}</div><p class="sub">Стопки на кувшинках: до ${pkCap()} предметів кожна.</p>`;
+  if (sel === 'pond') body += `<p class="sub">Склад тримає ${fmt(3600 * (2 + 0.3 * L))} виробітку, поки тебе нема.</p>`;
   let act;
-  if (up) act = `<div class="row"><span class="sub">Будується</span><span class="pill g" data-timer="${sel}">${Math.ceil(S.b[sel].up)} с</span></div>`;
-  else if (L >= 5) act = `<span class="pill g" style="align-self:flex-start">Максимальний рівень</span>`;
-  else if (!canUp(sel)) act = `<p class="sub" style="color:var(--gold)">Спершу прокачай «Велику кувшинку» до рівня ${L + 1}.</p>`;
-  else act = `<div class="row"><span class="sub">${L === 0 ? 'Збудувати' : 'Рівень ' + L + ' → ' + (L + 1)} · ${upTime(sel)} с</span></div>${costHTML(c)}<button class="btn" data-act="up" aria-disabled="${!can(c)}">${L === 0 ? 'Збудувати' : 'Прокачати'}</button>`;
+  if (up) act = `<div class="row"><span class="sub">Будується</span><span class="pill g" data-timer="${sel}">${fmt(left(sel))}</span></div>`;
+  else if (L >= MAXL) act = `<span class="pill g" style="align-self:flex-start">Максимальний рівень</span>`;
+  else if (!canUp(sel)) act = `<p class="sub" style="color:var(--gold)">${sel === 'hall' ? 'Спершу прокачай будь-яку іншу будівлю до рівня ' + (L - 2) + '.' : 'Спершу прокачай «Велику кувшинку» до рівня ' + (L + 1) + '.'}</p>`;
+  else if (building() >= SLOTS) act = `<p class="sub" style="color:var(--gold)">Обидва будівельники зайняті. Дочекайся, поки щось добудується.</p>`;
+  else act = `<div class="row"><span class="sub">${L === 0 ? 'Збудувати' : 'Рівень ' + L + ' → ' + (L + 1)} · ${fmt(upTime(sel) / SPD())}</span><span class="pill">будівельники ${SLOTS - building()}/${SLOTS}</span></div>${costHTML(c)}<button class="btn" data-act="up" aria-disabled="${!can(c)}">${L === 0 ? 'Збудувати' : 'Прокачати'}</button>`;
   return `<div class="sheet"><div class="row"><h3>${b.n}${L ? ' · ' + L + ' рів.' : ''}</h3><button class="x" data-act="close" aria-label="Закрити">×</button></div>${body}${act}</div>`;
 }
 
@@ -649,7 +762,7 @@ function lobbyHTML() {
 function raid() {
   if (!R || document.getElementById('modal') || S.raids < 1) return; // захист від подвійного натискання
   const e = R.e, c = clanCalc(R.present), win = Math.random() < chance(c.total, e), hadHall = hasHall();
-  S.raids--; save();
+  S.raids--; save(); snd('horn');
   const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal';
   m.innerHTML = `<h2>Штурм: ${e.n}</h2><div class="arena" style="overflow:hidden">${heroArt()}</div>
   <div style="width:100%"><div class="row"><span class="sub">Міцність замку</span><span class="sub" id="hpt">100%</span></div><div class="bar"><i id="hp" style="width:100%;background:linear-gradient(90deg,#ff5a5f,#ff9d4a);transition:width .2s"></i></div></div>
@@ -668,7 +781,8 @@ function result(m, e, c, win, hadHall) {
   const r = {}; Object.keys(base).forEach(k => { r[k] = Math.round(base[k] * kFull * kHold); S.res[k] += r[k]; });
   const st = win && lvl('statue') > 0 ? 5 : 0, tr = win ? 30 + (c.full ? 15 : 0) + st : 5; S.tr += tr;
   const gotHall = !hadHall && hasHall();
-  if (win) okBuzz();
+  addLog(win ? '🏆' : '🛡️', win ? 'Клан виграв рейд проти «' + e.n + '»' : 'Рейд проти «' + e.n + '» не вдався'); if (gotHall) addLog('👑', 'Клан тримає Ратушу');
+  if (win) okBuzz(); snd(win ? 'win' : 'lose');
   m.innerHTML = `<h2>${win ? 'Замок впав!' : 'Замок вистояв'}</h2>
   <div class="card" style="width:100%;text-align:left"><div class="ln"><span>Базова нагорода</span><b>${rewardTxt(base)}</b></div>
   <div class="ln ${c.full ? '' : 'off'}"><span>Повний збір 10/10</span><b>×1,5</b></div>
@@ -677,6 +791,7 @@ function result(m, e, c, win, hadHall) {
   <div class="ln"><span>Трофеї клану${c.full && win ? ' (з бонусом збору)' : ''}${st ? ' + статуя' : ''}</span><b>+${tr}</b></div></div>
   ${gotHall ? '<p class="sub" style="color:var(--gold)">Твій клан тепер тримає Ратушу: корона на мапі й +10% виробітку для всіх.</p>' : ''}
   ${!c.full ? '<p class="sub">Повним кланом нагорода була б у півтора раза більша.</p>' : ''}
+  ${win ? '<button class="btn alt" data-act="story" data-w="1">Поділитися в сторіс</button>' : ''}
   <button class="btn" data-act="closeModal">Назад</button>`;
   R = null; save(); renderRes();
 }
@@ -689,16 +804,17 @@ function resolveInv(id) {
   const ag = AGENTS.find(x => x.id === id);
   if (!ag || S.inv[id] !== 'pend') return;
   S.inv[id] = ag.ok && members().length < CLAN_CAP ? 'in' : 'no';
-  if (S.inv[id] === 'in') { okBuzz(); note(ag.n + ' вступає в клан! +' + frogs(ag.f.length) + '.'); } else note(ag.n + ' поки відмовляється від інвайту.');
+  snd('note');
+  if (S.inv[id] === 'in') { okBuzz(); addLog('🤝', ag.n + ' вступив у клан'); note(ag.n + ' вступає в клан! +' + frogs(ag.f.length) + '.'); } else note(ag.n + ' поки відмовляється від інвайту.');
   save(); if (!down && !document.getElementById('modal')) render();
 }
-function clanHTML() {
+function rosterHTML() {
   const all = ranked(), hold = all.filter(m => m.f).length, nftN = all.reduce((a, m) => a + m.f.length, 0);
-  const done = S.gate >= 600;
+  const done = S.gate >= 600, sq = new Set(squad().map(x => x.id));
   let h = `<div class="card"><div class="row"><h3>${CLAN.n}</h3>${hasHall() ? '<span class="badge">👑 Ратуша</span>' : `<span class="pill">${members().length} з ${CLAN_CAP}</span>`}</div>
-  <p class="sub">Холдерів ${hold} · NFT-жаб у клані ${nftN} · у рейд іде 10 найсильніших</p>
-  ${all.map(m => { const r = roleOf(m.id); return `<div class="mrow">${ava(m, true, true)}<div class="mi"><b>${esc(m.n)}${m.id === 'me' && userName ? ' (ти)' : ''}</b><small>${m.f ? frogs(m.f.length) + ' · сила ' + pct(nftBonus(m.f)) : 'без NFT'}</small></div><span class="rt r-${r}">${r === 'head' ? '👑 ' : r === 'dep' ? '🔷 ' : ''}${ROLE[r]}</span></div>`; }).join('')}
-  <p class="sub">Голова — найбільше NFT у клані, заступники — наступні двоє. Ролі перераховуються самі, коли хтось купує жабу чи вступає.</p>
+  <p class="sub">Холдерів ${hold} · NFT-жаб у клані ${nftN} · у рейд іде 10 найсильніших, решта на лаві</p>
+  ${all.map(m => { const r = roleOf(m.id); return `<div class="mrow">${ava(m, true, true)}<div class="mi"><b>${esc(m.n)}${m.id === 'me' && userName ? ' (ти)' : ''}</b><small>${m.f ? frogs(m.f.length) + ' · сила ' + pct(nftBonus(m.f)) : 'без NFT'}</small></div><span class="rt r-${r}">${r === 'head' ? '👑 ' : r === 'dep' ? '🔷 ' : ''}${ROLE[r]}</span>${m.f && !sq.has(m.id) ? '<span class="pill">лава</span>' : ''}${m.id === 'me' ? '' : `<button class="vbtn" data-act="visit" data-id="${esc(m.id)}" aria-label="Відвідати острів ${esc(m.n)}">🏝️</button>`}</div>`; }).join('')}
+  <p class="sub">🏝️ — відвідати острів однокланця. Голова — найбільше NFT у клані, заступники — наступні двоє. Ролі перераховуються самі, коли хтось купує жабу чи вступає.</p>
   ${isHolder() ? '' : `<p class="sub">Ти в клані як гість. Гість будує і виконує завдання, але не йде в рейд.</p>`}</div>`;
   // Вільні холдери і запрошення
   h += `<div class="card"><div class="row"><h3>Вільні холдери</h3><span class="pill">вільних місць ${Math.max(0, freeSlots())}</span></div>
@@ -708,11 +824,162 @@ function clanHTML() {
       : `<button class="btn sm" data-act="inv" data-id="${a.id}" aria-disabled="${!canInvite() || freeSlots() < 1}">Запросити</button>`;
     return `<div class="mrow">${ava({ id: a.id, n: a.n, f: a.f }, true, true)}<div class="mi"><b>${esc(a.n)}</b><small>${frogs(a.f.length)} · сила ${pct(nftBonus(a.f))}</small></div>${act}</div>`; }).join('')}
   ${canInvite() ? '' : '<p class="sub" style="color:var(--gold)">Запрошувати можуть голова і заступники.</p>'}
-  <button class="btn alt" data-act="share">Поділитися посиланням на клан</button></div>`;
+  <button class="btn alt" data-act="share">Поділитися посиланням на клан</button><button class="btn alt" data-act="story" style="margin-top:8px">Поділитися в сторіс</button></div>`;
   h += `<div class="card"><div class="row"><h3>Сезон «Облога Ратуші»</h3><span class="pill">тиждень</span></div><p class="sub">Трофеї дають рейди. Лідер сезону тримає Ратушу: корона на мапі, +10% виробітку всім учасникам, назва клану на головній «Зірки».</p>
   ${leader().map((x, i) => `<div class="ln"><span>${['🥇', '🥈', '🥉', '4.'][i]} ${x.n}${x.me ? ' <span class="pill g">твій</span>' : ''}</span><b>${x.tr} 🏆</b></div>`).join('')}
   <div class="row"><span class="sub">Кінець сезону</span><span class="cd" data-cd>${cdText()}</span></div></div>`;
   return h + `<div class="card"><div class="row"><h3>Велика брама</h3><span class="pill ${done ? 'g' : ''}">${done ? 'Збудовано' : S.gate + ' з 600'}</span></div><p class="sub">Спільна споруда клану, будують усі, і гості теж.</p><div class="bar"><i style="width:${Math.min(100, S.gate / 6)}%"></i></div>${done ? '' : `<button class="btn alt" data-act="give" aria-disabled="${S.res.w < 20}">Вкласти 20 очерету</button>`}</div>`;
+}
+
+/* ---------- Чат клану: чисте спілкування без лайки і посилань ---------- */
+let ctab = 'roster', chatMute = 0, chatBad = 0, chatLast = 0;
+// Приводимо текст до «скелета»: латинські двійники й цифри → кирилиця, без ь/ъ, повтори стискаємо
+const LK = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к', b: 'в', h: 'н', m: 'м', t: 'т', i: 'и', '0': 'о', '3': 'з', '4': 'ч', '6': 'б', '@': 'а', '$': 'с', 'ё': 'е', 'є': 'е', 'э': 'е', 'ї': 'и', 'і': 'и', 'ы': 'и', 'й': 'и', 'ь': '', 'ъ': '', "'": '', '’': '', 'ʼ': '' };
+const skel = t => t.toLowerCase().replace(/./g, ch => ch in LK ? LK[ch] : ch).replace(/(.)\1+/g, '$1');
+const BAD_SQ = ['хуи', 'хуя', 'хую', 'хуе', 'пизд', 'ебат', 'ебан', 'ибат', 'ибан', 'бляд', 'блад', 'блят', 'залуп', 'пидор', 'пидар', 'гандон', 'мудак', 'шлюх'];
+const BAD_W = ['бля', 'сука', 'суки', 'сучк', 'сучар', 'мудил', 'курв', 'дроч', 'говн', 'гивн', 'срак', 'жоп', 'пердол', 'педик', 'ебл', 'уеб', 'заеб', 'нахуи', 'нахер', 'хер', 'бляд', 'ебу'];
+const BAD_EN = /f+u+c+k|sh[i1]+t|b[i1]tch|cunt|nigg|whore|asshole/;
+const LINK = /(https?|ftp):|www\.|t\.me|tg:|@\s?\w|[\w-]+\s?(\.|\(dot\)|\[dot\]|крапка|точка)\s?(com|net|org|ua|ru|me|io|bot|gg|ly|app|xyz|info|site|link|cc|co|by|pl|eu|top|club|online|shop|store)\b/i;
+// Повертає причину відмови або '' якщо повідомлення чисте
+function chatCheck(t) {
+  if (LINK.test(t)) return 'Посилання й @-згадки в чаті заборонені.';
+  const sk = skel(t), words = sk.split(/[^а-яa-z0-9]+/).filter(Boolean), sq = sk.replace(/[^а-я]/g, '');
+  if (BAD_SQ.some(x => sq.includes(x)) || words.some(w => BAD_W.some(x => w === x || (x.length > 3 && w.startsWith(x))))) return 'Без нецензурної лексики, будь ласка.';
+  if (BAD_EN.test(t.toLowerCase().replace(/[^a-z0-9]/g, ''))) return 'Без нецензурної лексики, будь ласка.';
+  return '';
+}
+const hhmm = ts => new Date(ts).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+const dayTxt = ts => Date.now() - ts < 86400000 ? hhmm(ts) : new Date(ts).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' });
+const chatListHTML = () => S.chat.map(m => { const mine = m.n === '__me'; return `<div class="msg ${mine ? 'me' : ''}"><small>${mine ? 'Ти' : esc(m.n)} · ${hhmm(m.ts)}</small>${esc(m.t)}</div>`; }).join('') || '<p class="sub">Поки тихо. Напиши першим.</p>';
+function chatHTML() {
+  return `<div class="card"><div class="row"><h3>Чат клану</h3><span class="pill">${members().length} з ${CLAN_CAP}</span></div>
+  <p class="sub">Тут розмовляють лише учасники клану. Без лайки, посилань і реклами. Порушення блокуються, а за повтор чат вимикається на хвилину.</p>
+  <div class="chat" id="chatList" aria-live="polite">${chatListHTML()}</div>
+  <div class="emo">${['👍', '🔥', '🐸', '💪', '😂'].map(e => `<button data-act="emo" data-e="${e}" aria-label="Емоджі ${e}">${e}</button>`).join('')}</div>
+  <div class="cin"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Повідомлення клану…" aria-label="Повідомлення клану"><button class="btn sm" data-act="send">Надіслати</button></div>
+  <div class="cerr" id="chatErr" role="status"></div></div>`;
+}
+function chatScroll() { const l = document.getElementById('chatList'); if (l) { l.innerHTML = chatListHTML(); l.scrollTop = l.scrollHeight; } }
+function chatSend() {
+  const inp = document.getElementById('chatIn'), er = document.getElementById('chatErr'); if (!inp || !er) return;
+  const t = inp.value.replace(/\s+/g, ' ').trim().slice(0, 200), now = Date.now();
+  if (now < chatMute) { er.textContent = 'Чат вимкнено ще на ' + Math.ceil((chatMute - now) / 1000) + ' с.'; return; }
+  if (!t) return;
+  if (now - chatLast < 2000) { er.textContent = 'Не так швидко: одне повідомлення раз на 2 секунди.'; return; }
+  const bad = chatCheck(t);
+  if (bad) { chatBad++; er.textContent = bad; if (chatBad >= 3) { chatMute = now + 60000; chatBad = 0; er.textContent = bad + ' Чат вимкнено на 1 хвилину.'; } return; }
+  chatLast = now; er.textContent = ''; inp.value = '';
+  S.chat.push({ n: '__me', t, ts: now }); if (S.chat.length > 40) S.chat.shift(); save(); chatScroll();
+  // Демо: хтось із клану відповідає. У справжній версії це живі повідомлення з сервера
+  const bots = CLAN.m.map(x => x[0]), lines = ['Супер, я за! 🐸', 'Гарна думка', 'Хто додасть очерету до брами?', 'Не забудьте про неділю о 20:00', 'Я на місці', '🔥🔥'];
+  setTimeout(() => { S.chat.push({ n: bots[Math.floor(Math.random() * bots.length)], t: lines[Math.floor(Math.random() * lines.length)], ts: Date.now() }); if (S.chat.length > 40) S.chat.shift(); save(); snd('note'); if (tab === 'clan' && ctab === 'chat') chatScroll(); }, 2500 + Math.random() * 2000);
+}
+function logHTML() {
+  return `<div class="card"><h3>Хроніка клану</h3><p class="sub">Що відбулося в клані: вступи, рейди, будівництво.</p>${S.log.slice().reverse().map(x => `<div class="lg"><span>${esc(x.k)}</span><div>${esc(x.t)}<small>${dayTxt(x.ts)}</small></div></div>`).join('') || '<p class="sub">Подій поки немає.</p>'}</div>`;
+}
+function clanHTML() {
+  return `<div class="seg s3" role="group" aria-label="Розділ клану">${[['roster', 'Склад'], ['chat', 'Чат'], ['log', 'Хроніка']].map(([k, n]) => `<button data-act="ctab" data-t="${k}" aria-pressed="${ctab === k}">${n}</button>`).join('')}</div>` + (ctab === 'chat' ? chatHTML() : ctab === 'log' ? logHTML() : rosterHTML());
+}
+// Сторіс: у Telegram 7.8+ відкриває редактор історій, інакше ділимося посиланням
+const STORY_URL = 'https://dmytro-onofriichuk.github.io/forpost_clan/story.png';
+function shareStory(txt) {
+  const link = 'https://t.me/forpost_clan_bot';
+  try { if (tg && tg.shareToStory && tg.isVersionAtLeast && tg.isVersionAtLeast('7.8')) { tg.shareToStory(STORY_URL, { text: txt, widget_link: { url: link, name: 'Грати' } }); return; } } catch (e) {}
+  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(txt)); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(link).then(() => note('Посилання скопійовано.'), () => note(link)); } catch (e) { note(link); }
+}
+
+/* ---------- Візити: острів однокланця, лише перегляд ---------- */
+// Острів бота генеруємо з його сили: однаковий при кожному візиті (у справжній грі — знімок із сервера)
+function mateLevels(m) {
+  let seed = [...m.n].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+  const hall = Math.max(2, Math.min(20, Math.round(m.b / 9)));
+  const b = Object.fromEntries(ORDER.map(id => [id, { l: id === 'hall' ? hall : Math.max(0, hall - Math.floor(rnd() * 4)), up: 0 }]));
+  b[ORDER[1 + Math.floor(rnd() * 6)]].up = 300; // щось зараз будується — можна допомогти
+  return b;
+}
+function withState(b, fn) { const keep = [S.b, S.role, sel]; S.b = b; S.role = 'holder'; sel = null; try { return fn(); } finally { [S.b, S.role, sel] = keep; } }
+function visit(id) {
+  const m = members().find(x => x.id === id); if (!m || id === 'me' || document.getElementById('modal')) return;
+  const b = mateLevels(m), helped = S.help.includes(id), my = S.rx[id];
+  VIEW = id; const svg = withState(b, mapSVG); VIEW = null;
+  const r = roleOf(id), lv = b.hall.l, bid = ORDER.find(x => b[x].up > 0);
+  const md = document.createElement('div'); md.className = 'modal visit'; md.id = 'modal';
+  md.innerHTML = `<div class="row" style="width:100%"><h2>🏝️ Острів: ${esc(m.n)}</h2><button class="x" data-act="closeModal" aria-label="Закрити">×</button></div>
+  <p class="sub">${r === 'head' ? '👑 Голова' : r === 'dep' ? '🔷 Заступник' : ROLE[r]} · кувшинка ${lv} рів. · ${m.f ? frogs(m.f.length) : 'без NFT'}</p>
+  <div class="vmap">${svg}</div>
+  <p class="sub">🛡️ Острів — безпечна зона: тут можна лише дивитися. Ресурси чужого острова не видно.</p>
+  <div class="emo">${['👍', '🔥', '🐸', '💪', '😍'].map(e => `<button data-act="react" data-id="${esc(id)}" data-e="${e}" aria-pressed="${my === e}" ${my ? 'disabled' : ''}>${e}</button>`).join('')}</div>
+  <button class="btn ${helped ? 'alt' : ''}" data-act="help" data-id="${esc(id)}" ${helped ? 'disabled' : ''}>${helped ? 'Ти вже допоміг сьогодні ✓' : 'Допомогти: «' + B[bid].n + '» −1 хв'}</button>`;
+  document.getElementById('app').appendChild(md); buzz();
+}
+const nm = id => (members().find(x => x.id === id) || { n: id }).n;
+function dayReset() { if (S.hd !== today()) { S.hd = today(); S.help = []; S.rx = {}; } }
+// Однокланці допомагають і тобі: у демо бот зрізає хвилину з твого будівництва
+function mateHelp(id) {
+  setTimeout(() => {
+    if (TOUR || !S.b[id] || S.b[id].up <= 0 || Math.random() < .35) return;
+    const who = CLAN.m[Math.floor(Math.random() * 6)][0];
+    S.b[id].up = Math.max(1, S.b[id].up - 60); addLog('🤝', who + ' допоміг(ла) з «' + B[id].n + '»: −1 хв');
+    note(who + ' допоміг(ла) тобі: «' + B[id].n + '» −1 хв.'); snd('note'); save();
+  }, 4000 + Math.random() * 5000);
+}
+
+/* ---------- Архіпелаг: наступні острови ---------- */
+const ARCH = [['Болото', '#3f9a3a', 'Твій перший острів'], ['Крижане озеро', '#9ad7ff', 'Відкривається, коли Велика кувшинка досягне 20 рівня'], ['Вулканічний', '#ff6b3d', 'Після 20 рівня кувшинки на Крижаному озері'], ['Нічний ліс', '#7b6cf6', 'Після Вулканічного'], ['Небесний', '#ffe27a', 'Фінальний острів архіпелагу']];
+const archOpen = () => lvl('hall') >= 20;
+function archSVG(lx, by) {
+  const x = lx + 48, y = by - 78, op = archOpen(); // лівий нижній кут, «за горизонтом»
+  return `<g data-act="arch" style="cursor:pointer"><ellipse cx="${x}" cy="${y + 10}" rx="36" ry="9" fill="${op ? '#9ad7ff' : '#1b2a3d'}" opacity=".85"/><path d="M${x - 30} ${y + 8}L${x - 12} ${y - 14}L${x - 2} ${y - 4}L${x + 10} ${y - 22}L${x + 30} ${y + 8}Z" fill="${op ? '#e8f6ff' : '#22344b'}"/>${op ? `<text x="${x}" y="${y + 30}" text-anchor="middle" font-size="9" font-weight="800" fill="#9ad7ff">Відкрито!</text>` : `<rect x="${x - 7}" y="${y - 6}" width="14" height="11" rx="2" fill="#ffc21a"/><path d="M${x - 4} ${y - 6}v-4a4 4 0 0 1 8 0v4" fill="none" stroke="#ffc21a" stroke-width="2"/><text x="${x}" y="${y + 30}" text-anchor="middle" font-size="9" fill="#9fb3c8">Архіпелаг</text>`}<circle cx="${x}" cy="${y}" r="34" fill="transparent"/></g>`;
+}
+function arch() {
+  if (document.getElementById('modal')) return;
+  const op = archOpen();
+  if (op && !S.arch) { S.arch = 1; addLog('🧊', 'Відкрито Крижане озеро'); snd('island'); save(); }
+  const md = document.createElement('div'); md.className = 'modal'; md.id = 'modal';
+  md.innerHTML = `<div class="row" style="width:100%"><h2>🗺️ Архіпелаг</h2><button class="x" data-act="closeModal" aria-label="Закрити">×</button></div>
+  <p class="sub">Прокачай кувшинку до 20 рівня, і за горизонтом відкриється новий острів. Перший острів лишається твоїм, грати можна на обох.</p>
+  <div style="width:100%;text-align:left">${ARCH.map(([n, c, d], i) => { const open = i === 0 || (i === 1 && op);
+    return `<div class="mrow"><svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><ellipse cx="20" cy="20" rx="18" ry="6" fill="${open ? c : '#2a2a30'}"/><path d="M6 19L15 6L21 13L27 4L34 19Z" fill="${open ? c : '#33333a'}" opacity=".9"/></svg><div class="mi"><b>${n}</b><small>${i === 1 && op ? 'Відкрито! Будівництво тут з\'явиться в наступній версії демо' : d}</small></div><span class="pill ${open ? 'g' : ''}">${open ? (i ? 'відкрито' : 'твій') : '🔒'}</span></div>`; }).join('')}</div>
+  ${op ? '' : `<p class="sub" style="color:var(--gold)">Зараз кувшинка ${lvl('hall')} з 20.</p>`}`;
+  document.getElementById('app').appendChild(md); buzz();
+}
+
+/* ---------- Авто-тур «Гра за 60 секунд» (для показу менеджеру) ---------- */
+function cap1(t) { const c = document.getElementById('tourCap'); if (c) c.querySelector('span').textContent = t; }
+function closeModal() { const m = document.getElementById('modal'); if (m) m.remove(); }
+function setAll(n) { ORDER.forEach(id => { S.b[id].l = n; S.b[id].up = 0; }); S.b.hall.l = Math.min(20, n + (n < 20 ? 1 : 0)); }
+function tourStart() {
+  if (TOUR) return;
+  TOUR = JSON.stringify(S); S = fresh(); S.snd = JSON.parse(TOUR).snd; R = null; sel = null; tab = 'map'; closeModal();
+  const c = document.createElement('div'); c.id = 'tourCap'; c.className = 'tourcap'; c.innerHTML = '<span></span><button data-act="tourStop">Зупинити</button>';
+  document.getElementById('app').appendChild(c);
+  const go = (fn, txt) => () => { if (!TOUR) return; closeModal(); if (txt) cap1(txt); fn(); render(); };
+  const steps = [
+    go(() => {}, 'Це острів-форпост. Будівлі дають ресурси, кувшинки на воді — бонуси.'),
+    go(() => { S.pk[1].c = 30; S.pk[1].g = 7; }, 'Золота стопка на кувшинці: один тап — і ресурси ×7.'),
+    go(() => { pkTake(1); }, 'Один тап — уся стопка твоя.'),
+    go(() => { setAll(4); checkIsland(); }, 'Усі будівлі на 4 рівні — острів росте, з’являються нові місця.'),
+    go(() => { setAll(8); checkIsland(); }, '20 рівнів у кожної будівлі, вигляд змінюється кожні 4 рівні.'),
+    go(() => { setAll(15); }, 'Ратуша 20 — приблизно 10 днів гри, без донату.'),
+    go(() => { setAll(20); }, 'Максимум: золоті іскри і вихід до архіпелагу.'),
+    go(() => { arch(); }, 'Архіпелаг: Крижане озеро, Вулканічний, Нічний ліс, Небесний.'),
+    go(() => { tab = 'clan'; ctab = 'roster'; }, 'Клан до 30 гравців. Ролі — за кількістю NFT-жаб.'),
+    go(() => { ctab = 'chat'; S.chat.push({ n: 'Оля', t: 'Неділя 20:00 — всі на рейд! 🐸', ts: Date.now() }); }, 'Чистий чат клану: без лайки, посилань і реклами.'),
+    go(() => { tab = 'clan'; ctab = 'roster'; setTimeout(() => TOUR && visit('Мирон'), 50); }, 'Візит на острів однокланця: подивитись, реакція, допомога.'),
+    go(() => { tab = 'battle'; R = { e: RIVALS[0], present: squad().map(m => m.id), pinged: true }; }, 'Рейд кланів — тільки для холдерів. Повний збір 10/10 дає +20%.'),
+    go(() => { raid(); }, 'Битва кланів щонеділі. Призи фінансує проєкт, ставок немає.'),
+    go(() => { tab = 'clan'; ctab = 'log'; }, 'Хроніка клану: все, що відбулося.'),
+    () => tourStop()
+  ];
+  let i = 0; const run = () => { if (!TOUR) return; steps[i++](); if (i < steps.length) TOUR_T = setTimeout(run, i === 13 ? 5500 : 4200); }; run();
+}
+let TOUR_T = 0;
+function tourStop() {
+  if (!TOUR) return; clearTimeout(TOUR_T);
+  S = sanitize(JSON.parse(TOUR)); TOUR = null; R = null; sel = null; tab = 'map'; closeModal();
+  const c = document.getElementById('tourCap'); if (c) c.remove(); note('Тур завершено. Твій прогрес на місці.'); render();
 }
 
 /* ---------- Профіль: холдер чи гість ---------- */
@@ -728,13 +995,13 @@ const PERKS = [
 ];
 function profHTML() {
   const h = isHolder(), name = meName();
-  let s = `<div class="seg" role="group" aria-label="Режим демо"><button data-act="role" data-r="guest" aria-pressed="${!h}">Я гість</button><button data-act="role" data-r="holder" aria-pressed="${h}">Я холдер</button></div>
-  <div class="ban ${h ? 'h' : 'gst'}"><div class="ava big ${h ? 'h' : ''}">${esc(name[0])}${h ? `<span class="n">🐸${MY_NFT.length}</span>` : ''}</div>
-  <h2>${esc(name)} ${h ? fg : ''}</h2><p>${h ? frogs(MY_NFT.length) + ' · бонус до сили ' + pct(nftBonus(MY_NFT)) : 'Гість · NFT-жаб поки немає'}</p>${h ? `<span class="role" style="${roleOf('me') === 'dep' ? 'background:#7b6cf6;color:#fff' : ''}">${roleOf('me') === 'head' ? '👑 ' : roleOf('me') === 'dep' ? '🔷 ' : ''}${ROLE[roleOf('me')]} клану «${CLAN.n}»</span>` : ''}</div>`;
-  if (h) s += `<div class="card"><h3>Твої NFT-жаби</h3><div class="nfts">${MY_NFT.split('').map((k, i) => `<div class="nft" style="border-color:${RAR[k].col}">${frog(k)}<b>Жаба #${MY_IDS[i]}</b><span style="color:${RAR[k].col};font-weight:700">${RAR[k].n}</span><span class="sub">${pct(RAR[k].b)} сили</span></div>`).join('')}</div><p class="sub">Рахуються до ${NFT_CAP} жаб на гравця, тож виграє організований клан, а не той, хто скупив найбільше.</p></div>`;
+  let s = `<button class="btn" data-act="tour" style="margin-bottom:12px">▶ Показати гру за 60 секунд</button><div class="seg" role="group" aria-label="Режим демо"><button data-act="role" data-r="guest" aria-pressed="${!h}">Я гість</button><button data-act="role" data-r="holder" aria-pressed="${h}">Я холдер</button></div>
+  <div class="ban ${h ? 'h' : 'gst'}"><div class="ava big ${h ? 'h' : ''}">${esc(name[0])}${h ? `<span class="n">🐸${myNft().length}</span>` : ''}</div>
+  <h2>${esc(name)} ${h ? fg : ''}</h2><p>${h ? frogs(myNft().length) + ' · бонус до сили ' + pct(nftBonus(myNft())) : 'Гість · NFT-жаб поки немає'}</p>${h ? `<span class="role" style="${roleOf('me') === 'dep' ? 'background:#7b6cf6;color:#fff' : ''}">${roleOf('me') === 'head' ? '👑 ' : roleOf('me') === 'dep' ? '🔷 ' : ''}${ROLE[roleOf('me')]} клану «${CLAN.n}»</span>` : ''}</div>`;
+  if (h) s += `<div class="card"><h3>Твої NFT-жаби</h3><div class="nfts">${myNft().split('').map((k, i) => `<div class="nft" style="border-color:${RAR[k].col}">${frog(k)}<b>Жаба #${MY_IDS[i] || 5100 + i * 37}</b><span style="color:${RAR[k].col};font-weight:700">${RAR[k].n}</span><span class="sub">${pct(RAR[k].b)} сили</span></div>`).join('')}</div><p class="sub">Рахуються до ${NFT_CAP} жаб на гравця, тож виграє організований клан, а не той, хто скупив найбільше.</p>${S.xf.length < 4 ? '<button class="btn alt" data-act="buyf">Демо: купити ще жабу</button>' : ''}</div>`;
   else s += `<div class="card"><h3>Які бувають жаби</h3><div class="nfts">${'crel'.split('').map(k => `<div class="nft lock">${frog(k)}<span style="color:${RAR[k].col};font-weight:700">${RAR[k].n}</span><span class="sub">${pct(RAR[k].b)} сили</span></div>`).join('')}</div><button class="btn" data-act="buy">Як стати холдером</button></div>`;
   s += `<div class="card"><h3>${h ? 'Твої переваги' : 'Що відкриє NFT-жаба'}</h3>${PERKS.map(([t, hold]) => { const ok = !hold || h; return `<div class="perk ${ok ? '' : 'no'}"><i>${ok ? '✓' : '·'}</i><span>${t}</span></div>`; }).join('')}</div>
-  <p class="sub" style="text-align:center">Без ставок і лутбоксів: нагороди фіксовані, призи фінансує проєкт.</p>`;
+  <p class="sub" style="text-align:center">Без ставок і лутбоксів: нагороди фіксовані, призи фінансує проєкт.</p><div class="card"><div class="row"><h3>Швидкість демо</h3><span class="pill">для показу</span></div><p class="sub">У справжній грі ×1: Ратуша 20 приблизно за 10 днів. Для показу менеджеру можна прискорити час.</p><div class="seg s3" role="group" aria-label="Швидкість">${[1, 10, 100].map(v => `<button data-act="spd" data-v="${v}" aria-pressed="${SPD() === v}">×${v}</button>`).join('')}</div></div>`;
   return s;
 }
 
@@ -742,7 +1009,7 @@ function profHTML() {
 function note(t) { const e = document.getElementById('toast'); e.innerHTML = '<small>Бот Форпосту</small>' + esc(t); e.classList.add('on'); clearTimeout(note.t); note.t = setTimeout(() => e.classList.remove('on'), 3000); }
 const LOGO = `<svg class="logo" viewBox="0 0 24 24"><path d="M12 2l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17l-6 3.3 1.3-6.7-5-4.6 6.8-.8z" fill="#ffc21a" stroke="#c98f00" stroke-width="1"/></svg>`;
 function renderHead() {
-  document.getElementById('hi').innerHTML = `${LOGO}<span class="ttl">Форпост</span><span class="cnt">👥 ${members().length}</span><span class="sp"></span>${isHolder() ? '<span class="badge">🐸 Холдер</span>' : ''}<span class="star">${LOGO.replace('class="logo"', 'width="16" height="16"')}${S.tr}</span>`;
+  document.getElementById('hi').innerHTML = `${LOGO}<span class="ttl">Форпост</span><span class="cnt">👥 ${members().length}</span><span class="sp"></span>${isHolder() ? '<span class="badge">🐸 Холдер</span>' : ''}<span class="star">${LOGO.replace('class="logo"', 'width="16" height="16"')}${S.tr}</span><button class="snd" data-act="snd" aria-label="${S.snd ? 'Вимкнути звук' : 'Увімкнути звук'}">${S.snd ? '🔊' : '🔇'}</button>`;
 }
 function renderRes() {
   document.getElementById('res').innerHTML = ['f', 'w', 's'].map(k => `<div class="chip"><i class="dot ${k}"></i><div><b>${Math.floor(S.res[k])}</b><small>${RES[k]}</small></div></div>`).join('');
@@ -756,6 +1023,7 @@ function renderMain() {
   else m.innerHTML = `<div class="page">${tab === 'quests' ? questsHTML() : tab === 'battle' ? raidHTML() : tab === 'clan' ? clanHTML() : profHTML()}</div>`;
   // Кнопка «Назад» Telegram: закриває лобі рейду або картку будівлі
   try { if (tg && tg.BackButton) { (R || sel) ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
+  if (tab === 'clan' && ctab === 'chat') chatScroll();
 }
 function render() { renderHead(); renderRes(); renderMain(); }
 try { if (tg && tg.BackButton) tg.BackButton.onClick(() => { R = null; sel = null; render(); }); } catch (e) {}
@@ -763,7 +1031,7 @@ try { if (tg && tg.BackButton) tg.BackButton.onClick(() => { R = null; sel = nul
 /* ---------- Дії ---------- */
 function collect(id) {
   const n = Math.floor(S.pend[id]); if (n <= 0) return;
-  S.res[B[id].k] += n; S.pend[id] -= n; buzz(); save(); renderRes(); renderMain();
+  S.res[B[id].k] += n; S.pend[id] -= n; snd('collect'); try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} save(); renderRes(); renderMain();
 }
 function battle(id) {
   if (document.getElementById('modal') || S.att < 1 || S.res.f < 20) return;
@@ -776,7 +1044,7 @@ function battle(id) {
   setTimeout(() => {
     const r = win ? { w: 40, s: 30, f: 20 } : { w: 10, s: 10, f: 5 };
     Object.keys(r).forEach(k => S.res[k] += r[k]);
-    if (win) okBuzz();
+    if (win) okBuzz(); snd(win ? 'win' : 'lose');
     m.innerHTML = `<h2>${win ? 'Перемога!' : 'Цього разу не вийшло'}</h2><p class="sub">${win ? e.n + ' відступають. Здобич: ' : 'Втішний приз: '}${rewardTxt(r)}.</p><button class="btn" data-act="closeModal">Назад на острів</button>`;
     save(); renderRes();
   }, 2400);
@@ -785,15 +1053,15 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-b],[data-collect],[data-tab],[data-act]'); if (!t) return;
   if (t.dataset.tab) { tab = t.dataset.tab; sel = null; buzz(); return renderMain(); }
   if (t.dataset.collect) return collect(t.dataset.collect);
-  if (t.dataset.b) { if (B[t.dataset.b]) { sel = t.dataset.b; buzz(); } return renderMain(); }
+  if (t.dataset.b) { if (B[t.dataset.b]) { sel = t.dataset.b; t.dataset.b === 'hall' ? snd('croak') : buzz(); } return renderMain(); }
   if (t.getAttribute('aria-disabled') === 'true') return note('Не вистачає ресурсів або умов. Зазирни пізніше.');
   const a = t.dataset.act;
   if (a === 'close') { sel = null; return renderMain(); }
-  if (a === 'closeModal') { const m = document.getElementById('modal'); if (m) m.remove(); return render(); }
-  if (a === 'up') { if (!sel) return; const c = cost(sel); if (!can(c) || !canUp(sel) || S.b[sel].up > 0) return; Object.keys(c).forEach(k => S.res[k] -= c[k]); S.b[sel].up = upTime(sel); buzz(); }
+  if (a === 'closeModal') { closeModal(); return render(); }
+  if (a === 'up') { if (!sel) return; const c = cost(sel); if (!can(c) || !canUp(sel) || S.b[sel].up > 0 || building() >= SLOTS) return; Object.keys(c).forEach(k => S.res[k] -= c[k]); S.b[sel].up = upTime(sel); mateHelp(sel); snd('build'); try { tg.HapticFeedback.impactOccurred('medium'); } catch (e) {} }
   if (a === 'q') { const i = +t.dataset.i; if (!QUESTS[i] || S.q[i]) return; S.q[i] = 1; const r = QUESTS[i].r; Object.keys(r).forEach(k => S.res[k] += r[k]); note('Завдання виконано: ' + QUESTS[i].t + '.'); }
   if (a === 'bonus') { if (S.bonus || !S.q.every(Boolean)) return; S.bonus = true; ['f', 'w', 's'].forEach(k => S.res[k] += 25); note('Бонус дня забрано. Серія: 4 з 7.'); }
-  if (a === 'give') { if (S.res.w < 20 || S.gate >= 600) return; S.res.w -= 20; S.gate = Math.min(600, S.gate + 20); S.me += 20; note('Ти вклав 20. Клан ближче до брами.'); }
+  if (a === 'give') { if (S.res.w < 20 || S.gate >= 600) return; S.res.w -= 20; S.gate = Math.min(600, S.gate + 20); S.me += 20; if (S.gate >= 600) addLog('🏰', 'Велика брама збудована'); note('Ти вклав 20. Клан ближче до брами.'); }
   if (a === 'atk') return battle(t.dataset.id);
   if (a === 'role') { S.role = t.dataset.r === 'guest' ? 'guest' : 'holder'; R = null; buzz(); note(isHolder() ? 'Режим холдера: 4 жаби, рейди відкриті.' : 'Режим гостя: так гра виглядає без NFT.'); }
   if (a === 'buy') note('У справжній версії тут посилання на колекцію жаб. Сама гра нічого не продає.');
@@ -812,6 +1080,21 @@ document.addEventListener('click', ev => {
     try { navigator.clipboard.writeText(url).then(() => note('Посилання на клан скопійовано.'), () => note(url)); } catch (e) { note(url); }
     return;
   }
+  if (a === 'tour') return tourStart();
+  if (a === 'tourStop') return tourStop();
+  if (a === 'arch') return arch();
+  if (a === 'visit') return visit(t.dataset.id);
+  if (a === 'react') { dayReset(); const id = t.dataset.id, e = t.dataset.e; if (S.rx[id] || !['👍', '🔥', '🐸', '💪', '😍'].includes(e)) return; S.rx[id] = e; snd('collect'); note('Ти поставив ' + e + ' острову: ' + nm(id) + '.'); save(); closeModal(); return visit(id); }
+  if (a === 'help') { dayReset(); const id = t.dataset.id; if (S.help.includes(id)) return; S.help.push(id); S.tr += 1; addLog('🤝', meName() + ' допоміг(ла) ' + nm(id) + ' з будівництвом'); snd('done'); note('Допомога: таймер у ' + nm(id) + ' −1 хв. +1 🏆 клану.'); save(); closeModal(); return visit(id); }
+  if (a === 'buyf') { if (S.xf.length >= 4 || !isHolder()) return; const was = roleOf('me'), r = Math.random(), k = r < .5 ? 'c' : r < .8 ? 'r' : r < .95 ? 'e' : 'l'; S.xf += k; addLog('🐸', meName() + ' отримав(ла) NFT-жабу: ' + RAR[k].n.toLowerCase()); snd('gold'); const now = roleOf('me'); note('Нова жаба: ' + RAR[k].n.toLowerCase() + '!' + (now !== was ? ' Тепер ти ' + ROLE[now].toLowerCase() + ' клану!' : '')); if (now === 'head' && was !== 'head') addLog('👑', meName() + ' очолив(ла) клан'); }
+  if (a === 'pk') { if (pkTake(+t.dataset.i) > 0) { save(); renderRes(); renderMain(); } return; }
+  if (a === 'snd') { S.snd = S.snd ? 0 : 1; save(); renderHead(); if (S.snd) snd('croak'); return; }
+  if (a === 'zb') { if (lvl('hall') < 5) return; S.zb = S.zb ? 0 : 1; note(S.zb ? 'Жаба-збирач забирає повні стопки за тебе.' : 'Жаба-збирач відпочиває.'); }
+  if (a === 'spd') { const v = +t.dataset.v; if ([1, 10, 100].includes(v)) { S.spd = v; note('Швидкість демо ×' + v + '.'); } }
+  if (a === 'ctab') { ctab = ['roster', 'chat', 'log'].includes(t.dataset.t) ? t.dataset.t : 'roster'; buzz(); render(); if (ctab === 'chat') chatScroll(); return; }
+  if (a === 'send') { chatSend(); return; }
+  if (a === 'emo') { const i = document.getElementById('chatIn'); if (i && i.value.length < 195) i.value += t.dataset.e; return; }
+  if (a === 'story') { shareStory(t.dataset.w ? 'Мій клан «' + CLAN.n + '» виграв рейд у Форпості жаб! 🐸🏆' : 'Мій клан «' + CLAN.n + '» у Форпості жаб. Приєднуйся! 🐸'); return; }
   if (a === 'cancel') R = null;
   if (a === 'raid') return raid();
   save(); render();
@@ -819,6 +1102,7 @@ document.addEventListener('click', ev => {
 // Поки палець на екрані, не перемальовуємо, щоб не «з'їсти» натискання
 let down = false;
 document.addEventListener('pointerdown', () => { down = true; }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'chatIn') { ev.preventDefault(); chatSend(); } });
 document.addEventListener('pointerup', () => setTimeout(() => { down = false; }, 80), true);
 
 /* Лобі рейду: учасники підходять по одному; запізнілі — тільки після нагадування */
@@ -832,11 +1116,12 @@ setInterval(() => {
 
 /* Щосекунди: ресурси, таймери і зворотний відлік рейду */
 let sig = '';
-const signature = () => ORDER.map(id => (bubbleOn(id) ? 1 : 0) + ':' + S.b[id].l + ':' + (S.b[id].up > 0 ? 1 : 0)).join('|') + night();
+const signature = () => S.pk.map(p => p.c >= 1 ? (p.g > 1 ? 2 : 1) : 0).join('') + ORDER.map(id => (bubbleOn(id) ? 1 : 0) + ':' + S.b[id].l + ':' + (S.b[id].up > 0 ? 1 : 0)).join('|') + night();
 setInterval(() => {
-  const changed = catchUp(1) | checkIsland();
+  const changed = catchUp(SPD()) | checkIsland();
   const s2 = signature();
-  document.querySelectorAll('[data-timer]').forEach(e => { e.textContent = Math.ceil(S.b[e.dataset.timer].up) + ' с'; });
+  document.querySelectorAll('[data-timer]').forEach(e => { e.textContent = fmt(left(e.dataset.timer)); });
+  document.querySelectorAll('[data-pk]').forEach(e => { const n = Math.floor(S.pk[+e.dataset.pk].c); e.textContent = n; e.setAttribute('fill', n >= pkCap() ? '#ffc21a' : '#fff'); });
   document.querySelectorAll('[data-cd]').forEach(e => { e.textContent = cdText(); });
   if ((changed || s2 !== sig) && tab === 'map' && !down && !document.getElementById('modal')) { sig = s2; renderMain(); }
   sig = s2; renderRes();
@@ -845,12 +1130,12 @@ setInterval(save, 5000);
 window.addEventListener('pagehide', save);
 
 /* Старт */
-catchUp(away);
+catchUp(away * SPD());
 S.isl = Math.max(1, Math.min(S.isl, islandLvl())); checkIsland();
 // Інвайти, на які не встигли відповісти до закриття гри
 Object.keys(S.inv).forEach(id => { if (S.inv[id] === 'pend') setTimeout(() => resolveInv(id), 1500); });
 if (!S.intro) { S.intro = 1; note('Демо: ти холдер із 4 жабами. У «Профілі» можна перемкнутись на гостя.'); }
-else if (away > 20) note('Поки тебе не було ' + away + ' с, ресурси накопичувались. Забери їх.');
+else if (away > 20) note('Поки тебе не було ' + fmt(away) + ', ресурси накопичувались. Забери їх.');
 sig = signature();
 render();
 save();
