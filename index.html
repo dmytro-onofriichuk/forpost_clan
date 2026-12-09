@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Форпост кланів</title>
+<!-- Скрипт Telegram має йти першим: він дає доступ до Telegram.WebApp -->
+<script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--water:#0b2a30;--ink:#08191d;--panel:#122f35;--panel2:#1a4048;--line:#2a5a63;--bone:#eef0d8;--mute:#9bbdb4;--gold:#ffc857;--leaf:#78c46b;--bad:#ff8f7a;--d:'Unbounded','Trebuchet MS',sans-serif;--b:'Onest','Segoe UI',sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--bone);font:400 15px/1.45 var(--b);overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--water);position:relative;overflow:hidden}
+.top{padding:10px 12px 8px;background:var(--ink);display:flex;flex-direction:column;gap:8px}
+.hi{font:500 13px var(--d);display:flex;justify-content:space-between;align-items:center}
+.hi small{font:400 12px var(--b);color:var(--mute)}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;align-items:center;gap:8px}
+.chip b{font:500 16px var(--d);font-variant-numeric:tabular-nums}
+.chip small{display:block;font-size:11px;color:var(--mute);line-height:1.1}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.f{background:#9be37a}.w{background:#d9a35f}.s{background:#a9bccd}
+main{flex:1;overflow:auto;position:relative}
+.page{padding:12px;display:flex;flex-direction:column;gap:12px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);border-top:1px solid var(--line)}
+nav button{background:none;border:0;padding:12px 2px;font-weight:500;font-size:13px;color:var(--mute);border-top:2px solid transparent}
+nav button[aria-selected=true]{color:var(--bone);border-top-color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font:500 15px var(--d)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sub{font-size:13px;color:var(--mute);margin:0}
+.pill{font-size:12px;border-radius:99px;padding:2px 10px;background:var(--panel2);color:var(--mute);white-space:nowrap}
+.pill.g{background:var(--gold);color:#241a00;font-weight:600}
+.btn{background:var(--gold);color:#241a00;border:0;border-radius:10px;padding:11px 14px;font-weight:600;width:100%}
+.btn.alt{background:var(--panel2);color:var(--bone);border:1px solid var(--line)}
+.btn[aria-disabled=true]{opacity:.45}
+.bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:99px}
+.costs{display:flex;gap:8px;flex-wrap:wrap}
+.cost{display:flex;align-items:center;gap:6px;font-size:13px;background:var(--panel2);border-radius:8px;padding:4px 8px}
+.cost.no{color:var(--bad)}
+#stage svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.hint{position:absolute;left:12px;right:12px;top:8px;text-align:center;font-size:12px;color:var(--mute);pointer-events:none}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;z-index:5}
+.sheet h3{margin:0;font:500 16px var(--d)}
+.x{background:none;border:0;font-size:22px;line-height:1;padding:0 4px;color:var(--mute)}
+.toast{position:absolute;left:12px;right:12px;top:8px;z-index:9;background:#1d4a3f;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:14px;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast small{display:block;color:var(--gold);font-weight:600;font-size:11px}
+.modal{position:absolute;inset:0;background:rgba(5,16,19,.92);z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+.modal h2{font:500 20px var(--d);margin:0}
+.arena{width:100%}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes ripple{0%{opacity:.5;transform:scale(.8)}100%{opacity:0;transform:scale(1.15)}}
+@keyframes fly{50%{transform:translate(3px,-4px)}}
+@keyframes shot{0%{transform:translateX(0);opacity:1}100%{transform:translateX(150px);opacity:.2}}
+.bub{animation:bob 1.6s ease-in-out infinite;cursor:pointer}
+.rip{transform-box:fill-box;transform-origin:center;animation:ripple 4s ease-out infinite}
+.fl{animation:fly 2.2s ease-in-out infinite}
+.shot{animation:shot .7s ease-in infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="hi"><span id="hi">Форпост жаб</span><small>демо, таймери прискорені</small></div>
+    <div class="res" id="res" aria-label="Ресурси"></div>
+  </header>
+  <main id="main"></main>
+  <nav id="nav" role="tablist">
+    <button role="tab" data-tab="map" aria-selected="true">Форпост</button>
+    <button role="tab" data-tab="quests" aria-selected="false">Завдання</button>
+    <button role="tab" data-tab="battle" aria-selected="false">Битва</button>
+    <button role="tab" data-tab="clan" aria-selected="false">Клан</button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* ---------- Telegram ---------- */
+const tg = window.Telegram && window.Telegram.WebApp;
+try { if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#08191d'); tg.setBackgroundColor && tg.setBackgroundColor('#08191d'); } } catch (e) {}
+const buzz = () => { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
+const userName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || '';
+
+/* ---------- Дані гри ---------- */
+const RES = { f: 'Мухи', w: 'Очерет', s: 'Камінь' };
+const B = {
+  hall:   { n: 'Велика кувшинка', x: 185, y: 218, d: 'Серце форпосту. Рівень кувшинки відкриває прокачку решти будівель.', pw: 25 },
+  farm:   { n: 'Мушина ферма',    x: 108, y: 168, d: 'Ловить мух. Мухи потрібні для походів у битву.', k: 'f', pw: 6 },
+  reeds:  { n: 'Очеретяна хатка', x: 262, y: 160, d: 'Збирає очерет для будівництва.', k: 'w', pw: 6 },
+  quarry: { n: 'Каменоломня',     x: 98,  y: 268, d: 'Видобуває камінь для веж і стін.', k: 's', pw: 6 },
+  tower:  { n: 'Квакуча вежа',    x: 272, y: 270, d: 'Додає сили твоєму клану в битвах.', pw: 20 },
+  pond:   { n: 'Ставок-склад',    x: 185, y: 318, d: 'Збільшує ліміт складу: більше накопичиться, поки тебе нема.', pw: 5 },
+  fence:  { n: 'Паркан',          x: 60,  y: 232, d: 'Захищає острів. Чим вищий рівень, тим міцніший паркан і більша сила.', pw: 15 }
+};
+const ORDER = Object.keys(B);
+const KEY = 'forpost-v1';
+const today = () => new Date().toISOString().slice(0, 10);
+const fresh = () => ({
+  t: Date.now(), day: today(), att: 3, res: { f: 80, w: 80, s: 60 },
+  b: { hall: { l: 1, up: 0 }, farm: { l: 1, up: 0 }, reeds: { l: 1, up: 0 }, quarry: { l: 0, up: 0 }, tower: { l: 0, up: 0 }, pond: { l: 0, up: 0 }, fence: { l: 0, up: 0 } },
+  pend: { farm: 0, reeds: 0, quarry: 0 },
+  q: [0, 0, 0, 0], bonus: false, gate: 120, me: 0
+});
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !S.b) S = fresh();
+const save = () => { try { S.t = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const lvl = id => S.b[id].l;
+const cap = () => 60 + 40 * lvl('pond');
+const rate = id => 1 + lvl(id);
+const power = () => ORDER.reduce((p, id) => p + B[id].pw * lvl(id), 0);
+const canUp = id => id === 'hall' ? lvl('hall') < 5 : lvl(id) < lvl('hall');
+function cost(id) {
+  const L = lvl(id), m = id === 'hall' ? 2 : 1;
+  return { w: 20 * (L + 1) * m, s: 10 * (L + 1) * m };
+}
+const upTime = id => 6 + 5 * (lvl(id) + 1);
+const can = c => Object.keys(c).every(k => S.res[k] >= c[k]);
+
+/* Дозбираємо ресурси й будівництво за час, поки гравця не було */
+function catchUp(sec) {
+  let changed = false;
+  ['farm', 'reeds', 'quarry'].forEach(id => {
+    if (lvl(id) > 0) S.pend[id] = Math.min(cap(), S.pend[id] + rate(id) * sec);
+  });
+  ORDER.forEach(id => {
+    const b = S.b[id];
+    if (b.up > 0) { b.up -= sec; if (b.up <= 0) { b.up = 0; b.l++; changed = true; note(B[id].n + ': рівень ' + b.l + ' готовий.'); } }
+  });
+  return changed;
+}
+if (S.day !== today()) { S.day = today(); S.att = 3; S.q = [0, 0, 0, 0]; S.bonus = false; }
+const away = Math.min(3600, Math.round((Date.now() - S.t) / 1000));
+
+/* ---------- Малювання будівель (SVG) ---------- */
+const g = (x, y, inner) => `<g transform="translate(${x} ${y})">${inner}</g>`;
+function drawHall(l) {
+  let s = `<ellipse rx="40" ry="13" cy="2" fill="#5b4630"/><rect x="-20" y="-40" width="40" height="40" rx="5" fill="#a37b4d"/>
+  <path d="M-20 -26H20M-20 -13H20" stroke="#7d5c36" stroke-width="1.5"/><path d="M-7 0V-14a7 7 0 0 1 14 0V0Z" fill="#3a2a1b"/>
+  <path d="M-38 -36Q0 -90 38 -36Q0 -28 -38 -36Z" fill="#3a9d6a"/><circle cx="-14" cy="-52" r="4" fill="#c9eeb0"/><circle cx="10" cy="-60" r="3" fill="#c9eeb0"/><circle cx="20" cy="-46" r="3.5" fill="#c9eeb0"/>`;
+  if (l >= 2) s += `<circle cx="12" cy="-26" r="4.5" fill="#ffd978"/>`;
+  if (l >= 3) s += `<path d="M-22 -64Q0 -104 22 -64Q0 -58 -22 -64Z" fill="#2f8a5a"/><circle cx="0" cy="-76" r="3" fill="#c9eeb0"/>`;
+  if (l >= 4) s += `<path d="M0 -98V-122" stroke="#5b4630" stroke-width="2"/><path d="M0 -122l16 5-16 5Z" fill="#ffc857"/>`;
+  if (l >= 5) s += `<path d="M-38 -36Q0 -90 38 -36" fill="none" stroke="#ffc857" stroke-width="2.5"/>`;
+  return s;
+}
+function drawTower(l) {
+  const h = 24 + l * 14;
+  return `<ellipse rx="22" ry="7" cy="2" fill="#4a5a3a"/><rect x="-13" y="${-h}" width="26" height="${h}" rx="3" fill="#8d97a3" stroke="#5d6672"/>
+  <path d="M-13 ${-h / 2}H13M0 ${-h}V${-h / 2}M-6 ${-h / 2}V0M6 ${-h / 2}V0" stroke="#5d6672" stroke-width="1"/>
+  <path d="M-18 ${-h}L0 ${-h - 22}L18 ${-h}Z" fill="#c0563b"/>
+  <ellipse cx="0" cy="${-h - 27}" rx="8" ry="5.5" fill="#6fd07a"/><circle cx="-4" cy="${-h - 32}" r="3" fill="#fff"/><circle cx="4" cy="${-h - 32}" r="3" fill="#fff"/><circle cx="-4" cy="${-h - 32}" r="1.3" fill="#111"/><circle cx="4" cy="${-h - 32}" r="1.3" fill="#111"/>
+  ${l >= 3 ? `<path d="M0 ${-h - 22}V${-h - 40}" stroke="#5b4630" stroke-width="1.5"/><path d="M0 ${-h - 40}l12 4-12 4Z" fill="#ffc857"/>` : ''}`;
+}
+function drawFarm(l) {
+  let s = `<ellipse rx="32" ry="11" cy="2" fill="#1d6a73"/><rect x="-30" y="-34" width="4" height="36" fill="#7d5c36"/><rect x="26" y="-34" width="4" height="36" fill="#7d5c36"/>
+  <path d="M-28 -32H28M-28 -20H28M-28 -8H28M-14 -34V0M0 -34V0M14 -34V0" stroke="#d7d1b0" stroke-width="1" opacity=".6"/>`;
+  for (let i = 0; i < 3 + l * 2; i++) s += `<circle class="fl" style="animation-delay:${i * .37}s" cx="${-22 + (i * 17) % 44}" cy="${-28 + (i * 11) % 26}" r="2" fill="#ffd978"/>`;
+  return s;
+}
+function drawReeds(l) {
+  let s = `<ellipse rx="34" ry="10" cy="2" fill="#4a5a3a"/><rect x="-16" y="-26" width="32" height="26" rx="3" fill="#c9a86a"/><path d="M-22 -24L0 -46L22 -24Z" fill="#8c6b3a"/>`;
+  const n = 4 + l * 2;
+  for (let i = 0; i < n; i++) { const x = -34 + i * (68 / (n - 1)), h = 20 + (i * 7) % 16; s += `<path d="M${x} 2V${-h}" stroke="#6b8f3c" stroke-width="2"/><ellipse cx="${x}" cy="${-h}" rx="2" ry="5" fill="#5a4129"/>`; }
+  return s;
+}
+function drawQuarry(l) {
+  let s = `<ellipse rx="36" ry="11" cy="2" fill="#53603f"/>`;
+  const rocks = [[-16, -6, 16, 10], [10, -8, 18, 12], [-2, -20, 14, 10], [24, -2, 10, 7], [-28, -2, 9, 6], [0, -32, 10, 8]];
+  for (let i = 0; i < Math.min(rocks.length, 2 + l); i++) { const r = rocks[i]; s += `<ellipse cx="${r[0]}" cy="${r[1]}" rx="${r[2]}" ry="${r[3]}" fill="${i % 2 ? '#9aa8b6' : '#7e8c9a'}" stroke="#5d6672"/>`; }
+  return s + `<path d="M26 -14L40 -34" stroke="#7d5c36" stroke-width="3"/><path d="M34 -38L46 -30" stroke="#c9d2da" stroke-width="3"/>`;
+}
+function drawPond(l) {
+  const r = 34 + l * 4;
+  return `<ellipse rx="${r}" ry="${12 + l}" cy="0" fill="#2d8f98" stroke="#1d6a73" stroke-width="2"/><ellipse cx="${-r / 2}" cy="-2" rx="11" ry="4.5" fill="#78c46b"/><ellipse cx="${r / 3}" cy="3" rx="9" ry="3.5" fill="#6bb35f"/>
+  ${l >= 3 ? `<circle cx="${-r / 2}" cy="-5" r="3" fill="#f4a6c0"/>` : ''}`;
+}
+function drawFence(l) {
+  if (l <= 0) return '';
+  const n = 8 + l * 6;
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI * 2 * i / n, x = 187 + Math.cos(a) * 134, y = 232 + Math.sin(a) * 118;
+    s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M-3 0V-${10 + l * 1.5}L0 -${15 + l * 1.5}L3 -${10 + l * 1.5}V0Z" fill="#a37b4d" stroke="#5a4129" stroke-width=".8"/></g>`;
+  }
+  return s;
+}
+const DRAW = { hall: drawHall, tower: drawTower, farm: drawFarm, reeds: drawReeds, quarry: drawQuarry, pond: drawPond };
+
+let sel = null, tab = 'map';
+function bubbleOn(id) { return lvl(id) > 0 && S.pend[id] >= 10; }
+function mapSVG() {
+  let s = `<svg viewBox="0 0 360 440" role="img" aria-label="Острів жаб із будівлями">
+  <rect width="360" height="440" fill="#0b2a30"/>
+  <ellipse class="rip" cx="60" cy="60" rx="30" ry="8" fill="none" stroke="#2a5a63"/><ellipse class="rip" style="animation-delay:1.4s" cx="300" cy="380" rx="34" ry="9" fill="none" stroke="#2a5a63"/><ellipse class="rip" style="animation-delay:2.6s" cx="40" cy="390" rx="24" ry="7" fill="none" stroke="#2a5a63"/>
+  <ellipse cx="320" cy="60" rx="16" ry="6" fill="#2f7d4b"/><ellipse cx="30" cy="140" rx="14" ry="5" fill="#2f7d4b"/>
+  <path d="M60 230C42 160 110 92 190 96C272 90 332 150 316 236C326 312 262 366 180 362C100 366 40 312 60 230Z" fill="#6b4f33"/>
+  <path d="M68 230C54 166 118 104 190 106C262 100 320 158 306 234C316 304 256 354 180 352C106 356 52 304 68 230Z" fill="#5b8a3c"/>
+  <path d="M96 232C90 180 140 132 190 134C246 130 284 176 276 232C282 290 236 326 184 322C132 326 90 288 96 232Z" fill="#6fa045"/>
+  <path d="M130 235C240 245 150 300 245 292" fill="none" stroke="#8a6a42" stroke-width="12" stroke-linecap="round" opacity=".5"/>
+  ${drawFence(lvl('fence'))}`;
+  // Малюємо ззаду наперед, щоб ближчі будівлі перекривали дальші
+  ORDER.filter(id => id !== 'fence').sort((a, b) => B[a].y - B[b].y).forEach(id => {
+    const b = B[id], L = lvl(id), up = S.b[id].up > 0;
+    if (L === 0 && !up) {
+      s += `<g data-b="${id}" style="cursor:pointer"><ellipse cx="${b.x}" cy="${b.y}" rx="30" ry="12" fill="rgba(255,255,255,.08)" stroke="#bfe8a6" stroke-dasharray="4 3"/><text x="${b.x}" y="${b.y + 4}" text-anchor="middle" font-size="16" fill="#bfe8a6">+</text><text x="${b.x}" y="${b.y + 26}" text-anchor="middle" font-size="9" fill="#9bbdb4">${b.n}</text><circle data-b="${id}" cx="${b.x}" cy="${b.y - 10}" r="34" fill="transparent"/></g>`;
+    } else {
+      s += `<g data-b="${id}" style="cursor:pointer" opacity="${up && L === 0 ? .55 : 1}">${g(b.x, b.y, DRAW[id](Math.max(L, 1)))}`;
+      if (L > 0) s += `<circle cx="${b.x + 26}" cy="${b.y - 4}" r="8" fill="#08191d" stroke="#ffc857"/><text x="${b.x + 26}" y="${b.y - 1}" text-anchor="middle" font-size="9" font-weight="600" fill="#ffc857">${L}</text>`;
+      if (up) s += `<rect x="${b.x - 26}" y="${b.y - 30}" width="52" height="16" rx="8" fill="#08191d" stroke="#bfe8a6"/><text data-timer="${id}" x="${b.x}" y="${b.y - 19}" text-anchor="middle" font-size="9" fill="#bfe8a6">${Math.ceil(S.b[id].up)} с</text>`;
+      s += `<circle data-b="${id}" cx="${b.x}" cy="${b.y - 20}" r="36" fill="transparent"/></g>`;
+    }
+    if (sel === id) s += `<ellipse cx="${b.x}" cy="${b.y + 3}" rx="44" ry="16" fill="none" stroke="#ffc857" stroke-width="2" stroke-dasharray="5 4"/>`;
+    if (B[id].k && bubbleOn(id)) s += `<g class="bub" data-collect="${id}"><circle cx="${b.x + 22}" cy="${b.y - 64}" r="13" fill="#ffc857" stroke="#241a00"/><text x="${b.x + 22}" y="${b.y - 60}" text-anchor="middle" font-size="11" font-weight="700" fill="#241a00">${Math.floor(S.pend[id])}</text></g>`;
+  });
+  // Паркан: широка невидима зона для натискання + підпис, якщо ще не збудований
+  s += `<path data-b="fence" d="M53 232A134 118 0 0 1 187 114M321 232A134 118 0 0 1 187 350" fill="none" stroke="transparent" stroke-width="26" style="cursor:pointer"/>`;
+  if (lvl('fence') === 0 && S.b.fence.up <= 0) s += `<g data-b="fence" style="cursor:pointer"><rect x="22" y="222" width="56" height="20" rx="10" fill="#08191d" stroke="#bfe8a6" stroke-dasharray="3 3" data-b="fence"/><text x="50" y="236" text-anchor="middle" font-size="10" fill="#bfe8a6" data-b="fence">+ паркан</text></g>`;
+  if (S.b.fence.up > 0) s += `<rect x="22" y="222" width="56" height="20" rx="10" fill="#08191d" stroke="#bfe8a6"/><text data-timer="fence" x="50" y="236" text-anchor="middle" font-size="10" fill="#bfe8a6">${Math.ceil(S.b.fence.up)} с</text>`;
+  return s + '</svg>';
+}
+const costHTML = c => `<div class="costs">${Object.keys(c).map(k => `<span class="cost ${S.res[k] >= c[k] ? '' : 'no'}"><i class="dot ${k}"></i>${c[k]} ${RES[k].toLowerCase()}</span>`).join('')}</div>`;
+function sheetHTML() {
+  if (!sel) return '';
+  const b = B[sel], L = lvl(sel), up = S.b[sel].up > 0, c = cost(sel);
+  let body = `<p class="sub" style="margin:0">${b.d}</p>`;
+  if (b.k && L > 0) body += `<p class="sub" style="margin:0">Дає ${rate(sel)} ${RES[b.k].toLowerCase()} за секунду. Накопичено ${Math.floor(S.pend[sel])} із ${cap()}.</p>`;
+  if (sel === 'pond' && L > 0) body += `<p class="sub" style="margin:0">Ліміт складу зараз ${cap()}.</p>`;
+  let act;
+  if (up) act = `<div class="row"><span class="sub">Будується</span><span class="pill g" data-timer="${sel}">${Math.ceil(S.b[sel].up)} с</span></div>`;
+  else if (L >= 5 || (sel !== 'hall' && L >= 5)) act = `<span class="pill g" style="align-self:flex-start">Максимальний рівень</span>`;
+  else if (!canUp(sel)) act = `<p class="sub" style="margin:0;color:var(--gold)">Спершу прокачай «Велику кувшинку» до рівня ${L + 1}.</p>`;
+  else act = `<div class="row"><span class="sub">${L === 0 ? 'Збудувати' : 'Рівень ' + L + ' → ' + (L + 1)} · ${upTime(sel)} с</span></div>${costHTML(c)}<button class="btn" data-act="up" aria-disabled="${!can(c)}">${L === 0 ? 'Збудувати' : 'Прокачати'}</button>`;
+  return `<div class="sheet"><div class="row"><h3>${b.n}${L ? ' · ' + L + ' рів.' : ''}</h3><button class="x" data-act="close" aria-label="Закрити">×</button></div>${body}${act}</div>`;
+}
+
+/* ---------- Інші екрани ---------- */
+const QUESTS = [
+  { t: 'Напиши допис у «Зірці»', r: { w: 30 } }, { t: 'Постав 3 лайки', r: { f: 30 } },
+  { t: 'Зіграй у «Пенальті»', r: { s: 30 } }, { t: 'Запроси друга', r: { f: 15, w: 15, s: 15 } }
+];
+const rewardTxt = r => Object.keys(r).map(k => r[k] + ' ' + RES[k].toLowerCase()).join(', ');
+function questsHTML() {
+  const all = S.q.every(Boolean);
+  let h = `<div class="card"><div class="row"><h3>Серія днів</h3><span class="pill g">${S.bonus ? 4 : 3} з 7</span></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">`;
+  for (let i = 1; i <= 7; i++) { const on = i <= 3 || (i === 4 && S.bonus); h += `<div style="aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-weight:600;font-size:13px;background:${on ? 'var(--gold)' : 'var(--panel2)'};color:${on ? '#241a00' : 'var(--mute)'}">${i}</div>`; }
+  h += `</div><p class="sub">На сьомий день чекає рідкісна нагорода для форпосту.</p></div><div class="card"><h3>Щоденні завдання</h3><p class="sub">Вони ведуть гравця по всій «Зірці», а не лише в одну гру.</p>`;
+  QUESTS.forEach((x, i) => { h += `<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><div><div>${x.t}</div><div class="sub">Нагорода: ${rewardTxt(x.r)}</div></div>${S.q[i] ? '<span class="pill g">Готово</span>' : `<button class="btn alt" style="width:auto" data-act="q" data-i="${i}">Виконати</button>`}</div>`; });
+  return h + `</div><button class="btn" data-act="bonus" aria-disabled="${!all || S.bonus}">${S.bonus ? 'Бонус дня забрано' : 'Забрати бонус дня'}</button>`;
+}
+const ENEMY = () => [{ id: 'cats', n: 'Коти', place: 'Дахи', p: Math.round(power() * .8 + 15) }, { id: 'dogs', n: 'Собаки', place: 'Двір', p: Math.round(power() * 1.25 + 25) }];
+function battleHTML() {
+  const P = power();
+  let h = `<div class="card"><div class="row"><h3>Твоя сила</h3><b style="font:500 20px var(--d)">${P}</b></div><p class="sub">Її дають будівлі, особливо кувшинка, вежа й паркан. Похід коштує 20 мух. Спроб сьогодні: ${S.att} із 3.</p></div>`;
+  ENEMY().forEach(e => {
+    const ch = Math.round(Math.min(.85, Math.max(.2, P / (P + e.p))) * 100);
+    h += `<div class="card"><div class="row"><h3>${e.n}</h3><span class="pill">${e.place}</span></div><div class="row"><span class="sub">Сила ${e.p}</span><span class="sub">Шанс ${ch}%</span></div><div class="bar"><i style="width:${ch}%"></i></div><button class="btn" data-act="atk" data-id="${e.id}" aria-disabled="${S.att < 1 || S.res.f < 20}">Атакувати</button></div>`;
+  });
+  return h + `<p class="sub">У справжній грі суперників підбирає система, а переможці тижня отримують приз від платформи.</p>`;
+}
+const MEMBERS = [['Мирон', 420], ['Оля', 380], ['Богдан', 310], ['Інна', 270]];
+function clanHTML() {
+  const m = MEMBERS.concat([['Ти', S.me]]).sort((a, b) => b[1] - a[1]);
+  const done = S.gate >= 600;
+  return `<div class="card"><div class="row"><h3>Велика брама</h3><span class="pill ${done ? 'g' : ''}">${done ? 'Збудовано' : S.gate + ' з 600'}</span></div><p class="sub">Спільна споруда клану: її добудовують усі разом.</p><div class="bar"><i style="width:${Math.min(100, S.gate / 6)}%"></i></div>${done ? '' : `<button class="btn alt" data-act="give" aria-disabled="${S.res.w < 20}">Вкласти 20 очерету</button>`}</div>
+  <div class="card"><h3>Хто вкладає</h3>${m.map((x, i) => `<div class="row"><span>${i + 1}. ${x[0]}${x[0] === 'Ти' ? ' <span class="pill g">це ти</span>' : ''}</span><b>${x[1]}</b></div>`).join('')}</div>`;
+}
+
+/* ---------- Рендер ---------- */
+function note(t) { const e = document.getElementById('toast'); e.innerHTML = '<small>Бот Форпосту</small>' + t; e.classList.add('on'); clearTimeout(note.t); note.t = setTimeout(() => e.classList.remove('on'), 3000); }
+function renderRes() {
+  document.getElementById('res').innerHTML = ['f', 'w', 's'].map(k => `<div class="chip"><i class="dot ${k}"></i><div><b>${Math.floor(S.res[k])}</b><small>${RES[k]}</small></div></div>`).join('');
+}
+function renderMain() {
+  const m = document.getElementById('main');
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  if (tab === 'map') m.innerHTML = `<div id="stage">${mapSVG()}</div><div class="hint">${sel ? '' : 'Торкнись будівлі. Золоті кружечки можна збирати.'}</div><div id="sheetBox">${sheetHTML()}</div>`;
+  else m.innerHTML = `<div class="page">${tab === 'quests' ? questsHTML() : tab === 'battle' ? battleHTML() : clanHTML()}</div>`;
+}
+function render() { renderRes(); renderMain(); }
+
+/* ---------- Дії ---------- */
+function collect(id) {
+  const n = Math.floor(S.pend[id]); if (n <= 0) return;
+  S.res[B[id].k] += n; S.pend[id] -= n; buzz(); save(); renderRes(); renderMain();
+}
+function battle(id) {
+  const e = ENEMY().find(x => x.id === id), P = power();
+  S.res.f -= 20; S.att--;
+  const win = Math.random() < Math.min(.85, Math.max(.2, P / (P + e.p)));
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal';
+  m.innerHTML = `<h2>Битва проти кланів: ${e.n}</h2><svg class="arena" viewBox="0 0 320 120"><ellipse cx="55" cy="80" rx="48" ry="22" fill="#5b8a3c"/><ellipse cx="55" cy="60" rx="14" ry="10" fill="#6fd07a"/><circle cx="50" cy="52" r="3.5" fill="#fff"/><circle cx="60" cy="52" r="3.5" fill="#fff"/><ellipse cx="265" cy="80" rx="48" ry="22" fill="${id === 'cats' ? '#7a6aa8' : '#a88a52'}"/><circle cx="265" cy="58" r="12" fill="${id === 'cats' ? '#b79cff' : '#f2b84b'}"/><g><circle class="shot" cx="95" cy="55" r="5" fill="#ffc857"/><circle class="shot" style="animation-delay:.25s" cx="95" cy="68" r="5" fill="#ffc857"/><circle class="shot" style="animation-delay:.5s" cx="95" cy="48" r="5" fill="#ffc857"/></g></svg><p class="sub">Жаби кидають мух у бій…</p>`;
+  document.getElementById('app').appendChild(m);
+  setTimeout(() => {
+    const r = win ? { w: 40, s: 30, f: 20 } : { w: 10, s: 10, f: 5 };
+    Object.keys(r).forEach(k => S.res[k] += r[k]);
+    m.innerHTML = `<h2>${win ? 'Перемога!' : 'Цього разу не вийшло'}</h2><p class="sub">${win ? 'Клан ' + e.n + ' відступає. Здобич: ' : 'Втішний приз: '}${rewardTxt(r)}.</p><button class="btn" data-act="closeModal">Назад на острів</button>`;
+    save(); renderRes();
+  }, 2400);
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-b],[data-collect],[data-tab],[data-act]'); if (!t) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; sel = null; buzz(); return renderMain(); }
+  if (t.dataset.collect) return collect(t.dataset.collect);
+  if (t.dataset.b) { sel = t.dataset.b; buzz(); return renderMain(); }
+  if (t.getAttribute('aria-disabled') === 'true') return note('Не вистачає ресурсів або умов. Зазирни пізніше.');
+  const a = t.dataset.act;
+  if (a === 'close') { sel = null; return renderMain(); }
+  if (a === 'closeModal') { const m = document.getElementById('modal'); if (m) m.remove(); return render(); }
+  if (a === 'up') { const c = cost(sel); if (!can(c) || !canUp(sel)) return; Object.keys(c).forEach(k => S.res[k] -= c[k]); S.b[sel].up = upTime(sel); buzz(); }
+  if (a === 'q') { const i = +t.dataset.i; S.q[i] = 1; const r = QUESTS[i].r; Object.keys(r).forEach(k => S.res[k] += r[k]); note('Завдання виконано: ' + QUESTS[i].t + '.'); }
+  if (a === 'bonus') { S.bonus = true; ['f', 'w', 's'].forEach(k => S.res[k] += 25); note('Бонус дня забрано. Серія: 4 з 7.'); }
+  if (a === 'give') { if (S.res.w < 20) return; S.res.w -= 20; S.gate = Math.min(600, S.gate + 20); S.me += 20; note('Ти вклав 20. Клан ближче до брами.'); }
+  if (a === 'atk') return battle(t.dataset.id);
+  save(); render();
+});
+
+/* Щосекунди: накопичуємо ресурси і таймери. Мапу перемальовуємо лише при реальних змінах,
+   щоб не збивати натискання. */
+let sig = '';
+const signature = () => ORDER.map(id => (bubbleOn(id) ? 1 : 0) + ':' + S.b[id].l + ':' + (S.b[id].up > 0 ? 1 : 0)).join('|');
+setInterval(() => {
+  const changed = catchUp(1);
+  const s2 = signature();
+  document.querySelectorAll('[data-timer]').forEach(e => { e.textContent = Math.ceil(S.b[e.dataset.timer].up) + ' с'; });
+  if ((changed || s2 !== sig) && tab === 'map' && !document.getElementById('modal')) { sig = s2; renderMain(); }
+  sig = s2; renderRes();
+}, 1000);
+setInterval(save, 5000);
+window.addEventListener('pagehide', save);
+
+/* Старт: дорахувати час, поки гравця не було */
+catchUp(away);
+if (away > 20) note('Поки тебе не було ' + away + ' с, ресурси накопичувались. Забери їх.');
+document.getElementById('hi').textContent = userName ? 'Форпост жаб · ' + userName : 'Форпост жаб';
+sig = signature();
+render();
+</script>
+</body>
+</html>
